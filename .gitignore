@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.expo/
+android/
+ios/
+*.log
+
+# Informes: solo se sube el PDF; el HTML y los recursos de maquetación se regeneran con la skill de Telcobras
+docs/*/*.html
+docs/*/*.css
+docs/*/*.js
+docs/*/fonts/
+docs/*/img/
+docs/*/paginas/
