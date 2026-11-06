@@ -1,6 +1,6 @@
 # ADR 002: Entrada de mensajes
 
-- **Estado:** Propuesta. Depende de dos datos sin confirmar: la red del dispositivo (UltraLite o HyperPulse) y si el Destination admite secreto o firma.
+- **Estado:** Propuesta. La red del dispositivo es UltraLite (confirmado el 6 de noviembre de 2026). Falta confirmar si el Destination admite secreto o firma.
 - **Fecha:** 5 de noviembre de 2026
 - **Tarea del plan:** D4
 
@@ -25,7 +25,7 @@ Aquora enseñó que un punto de entrada público nunca queda sin comprobar quié
 4. **Idempotencia:** clave `TerminalId` + marca de tiempo + huella del contenido. Aunque Myriota elimine duplicados, se supone que pueden llegar repetidos.
 5. **Verificación del origen (S-04):** secreto o firma si el Destination lo permite. Si no, una ruta secreta y una lista de direcciones, si Myriota las publica. Solo se aceptan `TerminalId` registrados.
 6. **Transporte (S-03):** solo HTTPS, TLS 1.2 o superior, certificado válido.
-7. **Límites (S-14):** cuerpo máximo según la red. En hexadecimal el mensaje ocupa el doble: 250 B son 500 caracteres y 1.500 B son 3.000. Se fija el máximo con el formato del mensaje (tarea D5). Límite de peticiones por dispositivo y por origen.
+7. **Límites (S-14):** en hexadecimal el mensaje ocupa el doble. El formato versión 1 son 20 B (40 caracteres) y UltraLite admite hasta 1.500 B (3.000 caracteres). Cuerpo máximo propuesto: 4 KB, que cubre el máximo de la red con el JSON. Límite de peticiones por dispositivo y por origen. Ver [04-formato-del-mensaje.md](../04-formato-del-mensaje.md).
 8. **Hora:** la del dispositivo. La de llegada se guarda aparte y se marca la diferencia. El mensaje debe llevar marca de tiempo o secuencia propia, porque Myriota no la agrega.
 9. **Nada se pierde en silencio:** lo anómalo va al dead letter en la base y es consultable por un administrador.
 

@@ -89,10 +89,10 @@ Los requisitos de prioridad alta (S-01 a S-09) son obligatorios antes de publica
 
 | # | Dato | Efecto |
 |---|---|---|
-| 1 | Red del dispositivo: UltraLite o HyperPulse. La empresa ya tiene el dispositivo y el kit; falta confirmar el modelo | Tamaño del mensaje (20 o 250 B, hasta 1.500 B), demoras (horas o minutos) y umbral de «congelado» |
+| 1 | **Resuelto el 6 de noviembre:** el dispositivo usa UltraLite. La empresa ya tiene el dispositivo y el kit | Mensaje de 20 B (hasta 1.500 B), demoras de horas y «congelado» después de 31 h. Ver [01-myriota.md](01-myriota.md) |
 | 2 | Tipo de Destination (HTTP o AWS Lambda) y si admite secreto o firma | Define `apps/ingest` y la verificación del origen |
 | 3 | Qué se mide (energía, o temperatura y humedad) | Magnitudes y decodificador |
-| 4 | Formato del mensaje (tarea D5) | `packages/contracts` y `apps/worker` |
+| 4 | Formato del mensaje: borrador en [04-formato-del-mensaje.md](04-formato-del-mensaje.md); falta confirmar qué se mide | `packages/contracts` y `apps/worker` |
 | 5 | Retención y exportación de datos | Tamaño de la base y privacidad |
 | 6 | Dónde se aloja y qué dominio se usa | Costo y cookies |
 | 7 | Concepto de Legal sobre la Ley 1581 de 2012 | Privacidad (S-13) |
