@@ -1,8 +1,27 @@
 # 04. Formato del mensaje
 
-Tarea D5 del plan DES-PLN-2026-000. Versión borrador 0.1, 6 de noviembre de 2026.
+Tarea D5 del plan DES-PLN-2026-000. Versión borrador 0.1, 6 de noviembre de 2026. Actualizado el 9 de noviembre de 2026.
 
 Red confirmada: **UltraLite** (6 de noviembre de 2026). Fuente de los límites: [01-myriota.md](01-myriota.md).
+
+## Alcance de este formato
+
+Este formato es una **propuesta para firmware propio** (Flex-SDK). El FlexSense sale de fábrica con la aplicación «tracker», que envía ubicación y temperatura interna 4 veces al día en el formato de Myriota, no en este. Mientras el equipo tenga el firmware de fábrica, el decodificador debe usar el parser de Myriota (Device Manager, «Download Binaries»). Primero hay que leer un mensaje real para conocer su formato. Detalles del equipo en [01-myriota.md](01-myriota.md).
+
+### Formato real del firmware de fábrica (tracker)
+
+Fuente: `Flex-Reference-Applications` de Myriota (`001_tracker`, README y `unpack.py`), verificado con mensajes reales del equipo `00fabf525b`. Todo en little-endian.
+
+| Bytes | Campo | Tipo |
+|---|---|---|
+| 0 | Secuencia | uint8 |
+| 1 a 4 | Hora UTC (epoch) | uint32 |
+| 5 a 8 | Latitud × 1e7 | int32 |
+| 9 a 12 | Longitud × 1e7 | int32 |
+| 13 a 14 | Temperatura × 100 (°C) | int16 |
+| 15 a 16 | Batería (mV), solo desde la v1.6.0 | int16 |
+
+El equipo (aplicación 1.4.1) envía 15 B y los completa hasta 20 B con `0xCC`; no hay byte de versión, así que se distingue por el relleno. Sin fix GPS llega latitud 0 y una longitud sin sentido: se guarda la lectura sin ubicación. El decodificador está en `packages/contracts/src/tracker.ts`, con pruebas sobre mensajes reales.
 
 ## 1. Objetivo y límites
 
@@ -13,7 +32,7 @@ Un mensaje de subida lleva una marca de tiempo del dispositivo, un número de se
 | Tamaño recomendado | 20 B (se aceptan de 20 a 1.500 B) | Message Management |
 | Demora | Mediana de 4 h; el 90 % llega en 8 h (20 a 399 B) | Message Latency |
 | Vida máxima del mensaje | 31 h; si no sale en ese plazo, se deja de intentar | Message Latency |
-| Datos por día | 1.500 B según un artículo; confirmar en el SLA | Message Management |
+| Datos por día | 1,5 kB. Confirmado por el manual del FlexSense | Manual FlexSense, «Sending Messages» |
 | Acuse, orden y secuencia | No hay acuse, no se garantiza el orden y Myriota no agrega secuencia | Message Management |
 
 Por eso el mensaje lleva su propia marca de tiempo y su propia secuencia.
@@ -110,7 +129,7 @@ Cada fallo va al **dead letter** con su motivo. Nada se descarta en silencio.
 
 ## 8. Frecuencia de envío
 
-Con 20 B por mensaje y 1.500 B por día (a confirmar en el SLA) caben como máximo 75 mensajes diarios por dispositivo. Propuesta: **un mensaje cada 30 minutos**, es decir 48 mensajes y 960 B al día. Deja margen bajo el límite y no sobrecarga la cola del módulo (24 espacios). La frecuencia final es una decisión del proyecto: [COMPLETAR].
+Con 20 B por mensaje y 1,5 kB por día (manual del FlexSense) caben como máximo 75 mensajes diarios por dispositivo. Propuesta: **un mensaje cada 30 minutos**, es decir 48 mensajes y 960 B al día. Deja margen bajo el límite y no sobrecarga la cola del módulo (24 espacios). La frecuencia final es una decisión del proyecto: [COMPLETAR].
 
 ## 9. Frescura con UltraLite (propuesta a validar con el dispositivo)
 
@@ -128,6 +147,7 @@ Estos umbrales se ajustan al medir las demoras reales del dispositivo.
 ## 10. Pendientes
 
 - Confirmar qué se mide y completar el catálogo (ids de energía, rangos y escalas).
-- Confirmar el límite de datos por día en el SLA de Myriota.
+- Confirmar la versión del Flex-SDK del equipo (imagen v2.1.2). Los mensajes de más de 20 B piden SDK 2.3.0 o superior.
+- Decidir si basta el firmware de fábrica o si se programa firmware propio con este formato.
 - Confirmar con el dispositivo real que el módulo puede armar este mensaje y su reloj es confiable (de ello depende `ts`).
 - Definir la tolerancia de reloj para `HORA_FUTURA`.
