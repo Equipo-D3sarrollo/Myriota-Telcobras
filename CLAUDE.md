@@ -6,7 +6,7 @@ Fuente de este archivo: `docs/DES-INF-2026-000_Aquora-a-Myriota_v1.1.pdf` (3 de 
 
 ## Estado
 
-Hecho: login (API + pantalla web/móvil). Falta toda la ingesta. El primer bloqueo es confirmar dispositivo, red (HyperPulse o UltraLite), tipo de Destination y formato del mensaje. Sin eso no se puede escribir el adaptador.
+Hecho: login (API + pantalla web/móvil), CI en GitHub Actions y decodificador del mensaje tracker (`packages/contracts/src/tracker.ts`, con pruebas sobre mensajes reales). Red confirmada: **UltraLite** (dispositivo FlexSense `00fabf525b`, firmware de fábrica tracker, 4 mensajes/día, demora real de 1 a 5 h). Faltan `apps/ingest`, `apps/worker` y la base (PostgreSQL + TimescaleDB). Documentación del proyecto en `docs/` (01 a 05 y `adr/`); referencia de la API de Myriota en `docs/referencia/myriota-api.md`. Lo pendiente: qué se mide (energía o temperatura/humedad), cuerpo exacto del POST del Destination HTTP, alojamiento con URL pública.
 
 ## Stack y estructura
 
@@ -67,7 +67,7 @@ Verificados el 3 de noviembre de 2026 contra myriota.com y la ayuda de soporte (
 - HyperPulse: uplink y downlink de hasta 250 bytes; cola de hasta 20 mensajes en RAM que se pierde al reiniciar; si se llena, el nuevo pisa al más viejo.
 - API Cloud: `https://api.myriota.com/v1`, solo HTTPS, JWT en la cabecera `Authorization`. El JWT normal dura 1 h; se puede crear un token de larga duración en Device Manager para servidor a servidor. Myriota no guarda los tokens.
 - Seguridad: enlace cifrado y autenticado, "zero trust" y cifrado de extremo a extremo opcional. Son afirmaciones del proveedor; el whitepaper no nombra algoritmos ni gestión de claves.
-- Sin confirmar: firma o secreto del Destination HTTP, política de reintentos, confirmación de entrega.
+- El Destination HTTP admite `SignData` (mensajes firmados) y cabeceras propias (secreto compartido); la API permite inyectar un mensaje de prueba (`POST /destinations/message`). Cuerpo del POST confirmado el 10 de noviembre de 2026 (`Data` es un JSON en cadena con `Packets`; ver `docs/referencia/myriota-api.md`). Sin confirmar: cómo se verifica la firma, política de reintentos, confirmación de entrega.
 
 ## Piezas de Aquora
 
@@ -129,8 +129,8 @@ ETSI EN 303 645 (solo IoT de consumo; clasificar el dispositivo), OWASP IoT Top 
 
 ## Pendientes (`[COMPLETAR]`)
 
-- Dispositivo, red (HyperPulse o UltraLite) y tipo de Destination (HTTP o AWS Lambda).
-- Si el Destination HTTP admite secreto o firma (no aparece en la documentación pública consultada), y su política de reintentos y confirmación de entrega.
+- Tipo de Destination (HTTP o AWS Lambda). La red es UltraLite (confirmado el 6 de noviembre de 2026).
+- Cómo se verifica la firma del Destination HTTP, su política de reintentos y la confirmación de entrega.
 - Formato del mensaje de 250 bytes y decodificador.
 - Tecnología de series de tiempo y retención.
 - Expo web o aplicación web propia.

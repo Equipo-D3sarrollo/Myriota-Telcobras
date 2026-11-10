@@ -51,7 +51,7 @@ El código de registro y el identificador del módulo no se suben al repositorio
 
 ## Destinations
 
-Soportados: HTTP (un mensaje por POST, con marca de tiempo, `TerminalId` y el mensaje en hexadecimal) y AWS Lambda. Sin confirmar: firma o secreto del Destination HTTP, política de reintentos y confirmación de entrega.
+Soportados: HTTP (un mensaje por POST, con marca de tiempo, `TerminalId` y el mensaje en hexadecimal) y AWS Lambda. Según la API de Myriota ([referencia](referencia/myriota-api.md)), el Destination HTTP admite `SignData` (mensajes firmados) y cabeceras propias, que sirven de secreto compartido. Sin confirmar: cómo se verifica la firma, el cuerpo exacto del POST, política de reintentos y confirmación de entrega.
 
 ## Diferencia con HyperPulse
 
