@@ -1,0 +1,39 @@
+# Solo desarrollo. Arranca con: docker compose up -d
+services:
+  db:
+    # Versión fija (nunca "latest"). Variante alpine: imagen pequeña.
+    image: timescale/timescaledb:2.17.2-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    # Solo accesible desde este PC, no desde la red.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Volumen con nombre: los datos sobreviven a recrear el contenedor.
+      - db-data:/var/lib/postgresql/data
+    # Tope de recursos: evita que la base se coma la memoria del PC.
+    mem_limit: 512m
+    cpus: 1.0
+    # Ajustes de PostgreSQL acordes al tope de 512 MB.
+    command: >
+      postgres
+      -c shared_buffers=128MB
+      -c work_mem=4MB
+      -c max_connections=50
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Los logs de Docker no crecen sin límite.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  db-data:
