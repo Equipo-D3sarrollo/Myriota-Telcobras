@@ -6,7 +6,7 @@ Fuente de este archivo: `docs/DES-INF-2026-000_Aquora-a-Myriota_v1.1.pdf` (3 de 
 
 ## Estado
 
-Hecho: login (API + pantalla web/móvil), CI en GitHub Actions y decodificador del mensaje tracker (`packages/contracts/src/tracker.ts`, con pruebas sobre mensajes reales). Red confirmada: **UltraLite** (dispositivo FlexSense `00fabf525b`, firmware de fábrica tracker, 4 mensajes/día, demora real de 1 a 5 h). Faltan `apps/ingest`, `apps/worker` y la base (PostgreSQL + TimescaleDB). Documentación del proyecto en `docs/` (01 a 05 y `adr/`); referencia de la API de Myriota en `docs/referencia/myriota-api.md`. Lo pendiente: qué se mide (energía o temperatura/humedad), cuerpo exacto del POST del Destination HTTP, alojamiento con URL pública.
+Hecho: login (API + pantalla web/móvil), CI en GitHub Actions y decodificador del mensaje tracker (`packages/contracts/src/tracker.ts`, con pruebas sobre mensajes reales). Red confirmada: **UltraLite** (dispositivo FlexSense `00fabf525b`, firmware de fábrica tracker, 4 mensajes/día, demora real de 1 a 5 h). Hecho también (11 de noviembre de 2026): base PostgreSQL + TimescaleDB en `docker-compose.yml`, `apps/ingest` (guarda el POST crudo en `bandeja_entrada`) y `apps/worker` (decodifica a `lecturas` o manda a `dead_letter`), probados de punta a punta con un mensaje de prueba de Myriota. Faltan la API de lecturas, las pantallas y el alojamiento. Documentación del proyecto en `docs/` (01 a 05 y `adr/`); referencia de la API de Myriota en `docs/referencia/myriota-api.md`. Lo pendiente: qué se mide (energía o temperatura/humedad), cuerpo exacto del POST del Destination HTTP, alojamiento con URL pública.
 
 ## Stack y estructura
 
