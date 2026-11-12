@@ -9,10 +9,12 @@ import {
   View,
   TextInput,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { PrimaryButton, TextField } from '../../components/ui';
-import { radius, space, useTheme } from '../../constants/theme';
+import { HeroVideo } from '../../components/HeroVideo';
+import { ForceLightTheme, radius, space, useTheme } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 
 const FEATURES = [
@@ -21,25 +23,32 @@ const FEATURES = [
   { icon: 'shield', text: 'Acceso protegido con sesión segura' },
 ] as const;
 
-function Brand({ large }: { large?: boolean }) {
+// Imágenes y video viven en apps/app/public (web). En nativo el panel ancho no se usa.
+const WEB = Platform.OS === 'web';
+const ORBITS = { uri: '/img/orbits.svg' };
+
+function Brand({ large, onHero }: { large?: boolean; onHero?: boolean }) {
   const t = useTheme();
   return (
     <View style={s.brandRow}>
       <View style={[s.logo, { backgroundColor: t.primary }]}>
         <Feather name="radio" size={22} color={t.onPrimary} />
       </View>
-      <Text accessibilityRole="header" style={[s.brandName, { color: t.text, fontSize: large ? 28 : 22 }]}>
+      <Text
+        accessibilityRole="header"
+        style={[s.brandName, { color: onHero ? t.onHero : t.text, fontSize: large ? 28 : 22 }]}
+      >
         Myriota
       </Text>
     </View>
   );
 }
 
-export default function LoginScreen() {
+function LoginContent() {
   const t = useTheme();
   const { signIn } = useAuth();
   const { width } = useWindowDimensions();
-  const wide = width >= 900;
+  const wide = WEB && width >= 900;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -68,101 +77,143 @@ export default function LoginScreen() {
     }
   }
 
-  return (
-    <SafeAreaView style={[s.fill, { backgroundColor: t.bg }]}>
-      <View pointerEvents="none" style={[s.glow, { backgroundColor: t.glow }]} />
-      <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[s.scroll, wide && s.scrollWide]}
+  const form = (
+    <View style={[s.card, { backgroundColor: t.surface, boxShadow: t.shadow }]}>
+      <Text accessibilityRole="header" style={[s.title, { color: t.text }]}>
+        Inicia sesión
+      </Text>
+      <Text style={[s.subtitle, { color: t.textMuted }]}>Ingresa con tu cuenta para ver tus dispositivos.</Text>
+
+      {formError ? (
+        <View
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+          style={[s.alert, { backgroundColor: t.dangerBg, borderColor: t.danger }]}
         >
-          {wide ? (
-            <View style={s.brandPanel}>
-              <Brand large />
-              <Text style={[s.headline, { color: t.text }]}>Tus sensores, vistos desde cualquier lugar.</Text>
-              <View style={{ gap: space.md }}>
-                {FEATURES.map((f) => (
-                  <View key={f.icon} style={s.featureRow}>
-                    <Feather name={f.icon} size={20} color={t.primary} accessibilityElementsHidden />
-                    <Text style={[s.featureText, { color: t.textMuted }]}>{f.text}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          ) : (
-            <View style={{ marginBottom: space.lg }}>
-              <Brand />
-            </View>
-          )}
+          <Feather name="alert-circle" size={18} color={t.danger} accessibilityElementsHidden />
+          <Text style={[s.alertText, { color: t.danger }]}>{formError}</Text>
+        </View>
+      ) : null}
 
-          <View style={[s.card, { backgroundColor: t.surface, borderColor: t.border }]}>
-            <Text accessibilityRole="header" style={[s.title, { color: t.text }]}>
-              Inicia sesión
-            </Text>
-            <Text style={[s.subtitle, { color: t.textMuted }]}>Ingresa con tu cuenta para ver tus dispositivos.</Text>
+      <View style={{ gap: space.md }}>
+        <TextField
+          label="Correo electrónico"
+          value={email}
+          onChangeText={setEmail}
+          error={emailError}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="username"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          placeholder="nombre@empresa.com"
+        />
+        <TextField
+          ref={passwordRef}
+          label="Contraseña"
+          value={password}
+          onChangeText={setPassword}
+          secret
+          autoCapitalize="none"
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={submit}
+        />
+      </View>
 
-            {formError ? (
-              <View
-                accessibilityRole="alert"
-                accessibilityLiveRegion="assertive"
-                style={[s.alert, { backgroundColor: t.dangerBg, borderColor: t.danger }]}
-              >
-                <Feather name="alert-circle" size={18} color={t.danger} accessibilityElementsHidden />
-                <Text style={[s.alertText, { color: t.danger }]}>{formError}</Text>
-              </View>
-            ) : null}
+      <PrimaryButton title={loading ? 'Entrando…' : 'Entrar'} onPress={submit} loading={loading} />
+    </View>
+  );
 
+  const help = <Text style={[s.help, { color: t.textMuted }]}>¿Problemas para ingresar? Contacta a tu administrador.</Text>;
+
+  const hero = (
+    <>
+      <Brand large onHero />
+      <Text style={[s.headline, { color: t.onHero }, !wide && s.headlineSmall]}>
+        Tus sensores, vistos desde cualquier lugar.
+      </Text>
+    </>
+  );
+
+  if (wide) {
+    return (
+      <View style={[s.split, { backgroundColor: t.bg }]}>
+        <View style={[s.heroPanel, { backgroundColor: t.heroBg }]}>
+          <HeroVideo />
+          <View style={s.heroContent}>
+            {hero}
             <View style={{ gap: space.md }}>
-              <TextField
-                label="Correo electrónico"
-                value={email}
-                onChangeText={setEmail}
-                error={emailError}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="email"
-                textContentType="username"
-                returnKeyType="next"
-                onSubmitEditing={() => passwordRef.current?.focus()}
-                placeholder="nombre@empresa.com"
-              />
-              <TextField
-                ref={passwordRef}
-                label="Contraseña"
-                value={password}
-                onChangeText={setPassword}
-                secret
-                autoCapitalize="none"
-                autoComplete="current-password"
-                textContentType="password"
-                returnKeyType="go"
-                onSubmitEditing={submit}
-              />
+              {FEATURES.map((f) => (
+                <View key={f.icon} style={s.featureRow}>
+                  <Feather name={f.icon} size={20} color={t.heroAccent} accessibilityElementsHidden />
+                  <Text style={[s.featureText, { color: t.onHero }]}>{f.text}</Text>
+                </View>
+              ))}
             </View>
-
-            <PrimaryButton title={loading ? 'Entrando…' : 'Entrar'} onPress={submit} loading={loading} />
-            <Text style={[s.help, { color: t.textMuted }]}>¿Problemas para ingresar? Contacta a tu administrador.</Text>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        </View>
+
+        <View style={s.formPanel}>
+          {/* Las órbitas cargan en diferido y no bloquean nada. */}
+          <Image source={ORBITS} alt="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.formScroll}>
+            {form}
+            {help}
+          </ScrollView>
+        </View>
+      </View>
+    );
+  }
+
+  // Móvil: banda con video arriba, tarjeta de acceso debajo.
+  return (
+    <KeyboardAvoidingView style={[s.fill, { backgroundColor: t.bg }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.mobileScroll}>
+        <SafeAreaView edges={['top']} style={[s.mobileHero, { backgroundColor: t.heroBg }]}>
+          <HeroVideo />
+          <View style={s.mobileHeroContent}>{hero}</View>
+        </SafeAreaView>
+        <View style={s.mobileForm}>
+          {WEB && <Image source={ORBITS} alt="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />}
+          {form}
+          {help}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+export default function LoginScreen() {
+  return (
+    <ForceLightTheme>
+      <LoginContent />
+    </ForceLightTheme>
   );
 }
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  glow: { position: 'absolute', top: -220, right: -180, width: 520, height: 520, borderRadius: 260, opacity: 0.35 },
-  scroll: { flexGrow: 1, justifyContent: 'center', padding: space.md, maxWidth: 480, width: '100%', alignSelf: 'center' },
-  scrollWide: { flexDirection: 'row', alignItems: 'center', maxWidth: 1080, gap: space.xxl, padding: space.xl },
-  brandPanel: { flex: 1, gap: space.lg },
+  mobileScroll: { flexGrow: 1 },
+  mobileHero: { overflow: 'hidden', minHeight: 300, justifyContent: 'center' },
+  mobileHeroContent: { gap: space.lg, padding: space.lg, paddingBottom: space.xxl },
+  mobileForm: { flex: 1, overflow: 'hidden', alignItems: 'center', gap: space.lg, padding: space.lg, paddingTop: space.xl },
+  headlineSmall: { fontSize: 30, lineHeight: 38 },
+  split: { flex: 1, flexDirection: 'row' },
+  heroPanel: { flex: 1, justifyContent: 'center', overflow: 'hidden' },
+  heroContent: { gap: space.lg, padding: space.xxl, maxWidth: 560 },
+  formPanel: { flex: 1, overflow: 'hidden' },
+  formScroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: space.xl },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4 },
   logo: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   brandName: { fontWeight: '800', letterSpacing: 0.5 },
-  headline: { fontSize: 36, lineHeight: 44, fontWeight: '800' },
+  headline: { fontSize: 40, lineHeight: 48, fontWeight: '800' },
   featureRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4 },
   featureText: { fontSize: 16, flexShrink: 1 },
-  card: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.lg, flexShrink: 0, width: '100%', maxWidth: 440 },
+  card: { borderRadius: radius.lg, padding: space.lg, gap: space.lg, width: '100%', maxWidth: 440 },
   title: { fontSize: 24, fontWeight: '800' },
   subtitle: { fontSize: 15, lineHeight: 22, marginTop: -space.sm },
   alert: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.md, padding: space.md },

@@ -7,11 +7,28 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "scheme": "myriota",
-    "ios": { "supportsTablet": false, "bundleIdentifier": "co.telcobras.myriota" },
-    "android": { "package": "co.telcobras.myriota", "versionCode": 1 },
-    "web": { "bundler": "metro" },
-    "plugins": ["expo-router", "expo-status-bar", "expo-secure-store"],
-    "experiments": { "typedRoutes": true },
-    "extra": { "apiBaseUrl": "http://localhost:4000" }
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "co.telcobras.myriota"
+    },
+    "android": {
+      "package": "co.telcobras.myriota",
+      "versionCode": 1
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiBaseUrl": "http://localhost:4000"
+    }
   }
 }

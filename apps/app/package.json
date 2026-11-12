@@ -7,12 +7,14 @@
     "start": "expo start",
     "web": "expo start --web",
     "android": "expo run:android",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/frescura.test.ts test/pasadas.test.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
     "expo": "~58.0.20",
     "expo-constants": "~58.0.13",
+    "expo-image": "~58.0.18",
     "expo-linking": "~58.0.14",
     "expo-router": "~58.0.27",
     "expo-secure-store": "~58.0.2",
@@ -28,6 +30,7 @@
     "@types/node": "^26.6.5",
     "@types/react": "~19.3.0",
     "babel-preset-expo": "^58.0.21",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "tsx": "^4.23.15"
   }
 }

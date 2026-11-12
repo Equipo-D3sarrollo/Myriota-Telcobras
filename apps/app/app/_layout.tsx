@@ -2,7 +2,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../context/AuthContext';
-import { useTheme } from '../constants/theme';
+import { ThemeModeProvider, useTheme } from '../constants/theme';
 
 function Routes() {
   const { status } = useAuth();
@@ -30,9 +30,11 @@ function Routes() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <StatusBar style="auto" />
-      <Routes />
-    </AuthProvider>
+    <ThemeModeProvider>
+      <AuthProvider>
+        <StatusBar style="auto" />
+        <Routes />
+      </AuthProvider>
+    </ThemeModeProvider>
   );
 }
