@@ -1,4 +1,4 @@
-// Configura el Destination HTTP en la API de Myriota. Uso: node scripts/myriota-destination.mjs <cabecera|asociar|probar|ver>
+// Configura el Destination HTTP en la API de Myriota. Uso: node scripts/myriota-destination.mjs <cabecera|asociar|probar|ver|pasadas>
 // Lee del .env: MYRIOTA_API_TOKEN, MYRIOTA_DESTINATION_ID, MYRIOTA_MODULE_ID, INGEST_SECRET. Nunca imprime secretos.
 import { config } from 'dotenv';
 import { resolve, dirname } from 'node:path';
@@ -31,6 +31,15 @@ const acciones = {
   asociar: () => llamar('POST', `/destinations/${destino}/modules`, { Items: [{ Id: env('MYRIOTA_MODULE_ID') }] }),
   // Mensaje real del tracker (40 caracteres hex), llega como del módulo 0000000000.
   probar: () => llamar('POST', '/destinations/message', { Message: '0735eee16a847f0402531f63d2ba09cccccccccc', DestinationId: destino }),
+  // Próximas pasadas de satélite sobre Cali (Access Times v1). Tiempos Unix en segundos.
+  // Service 2 con SDK 2 exige time_from y time_to.
+  pasadas: () => {
+    const ahora = Math.floor(Date.now() / 1000);
+    return llamar('GET', '/access-times?' + new URLSearchParams({
+      latitude: '3.3849', longitude: '-76.5251', service: 'service2', direction: 'uplink', sdk: '2', limit: '5',
+      time_from: String(ahora), time_to: String(ahora + 3 * 86400),
+    }));
+  },
   ver: () => llamar('GET', `/destinations/${destino}`),
 };
 

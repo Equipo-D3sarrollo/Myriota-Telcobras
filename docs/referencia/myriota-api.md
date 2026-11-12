@@ -57,6 +57,12 @@ Lo que cambia el diseño:
 
 Uso posible en el proyecto: consultar `LastMessageTime` y `DailyAverageMessages` por módulo sirve para la alerta de dispositivos que dejan de reportar (S-11), sin depender solo de los mensajes que llegan.
 
+## Access Times (`GET /access-times`)
+
+Verificado el 11 de noviembre de 2026 con el token real; coincide con la pantalla «UltraLite Access Times» de Device Manager. Parámetros: `latitude` y `longitude` (obligatorios), `service` (`service1` o `service2`), `direction` (`uplink`, `downlink`, `both`; por defecto `uplink`), `time_from` y `time_to` (Unix en segundos), `limit` (máximo 100), `sdk` (1 o 2). **Con `sdk=2` y service2 uplink, `time_from` y `time_to` son obligatorios** (si no, 400). Respuesta: arreglo de `{Start, End, Elevation, Direction}`.
+
+Uso: `apps/api/src/modules/pasadas` pide los próximos 3 días con `service2`, `uplink`, `sdk=2`, guarda 15 min en memoria y expone `GET /api/pasadas/proxima`. Coordenadas del sitio en `SITE_LATITUDE` y `SITE_LONGITUDE` (`.env`). Una pasada solo dice que hay un satélite visible; no garantiza que el equipo envíe. Prueba manual: `node scripts/myriota-destination.mjs pasadas`.
+
 ## Lo que queda fuera
 
-Access Times (pasadas de satélite) y Device Control (mensajes de bajada): el proyecto es de solo lectura.
+Device Control (mensajes de bajada): el proyecto es de solo lectura.
