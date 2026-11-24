@@ -10,13 +10,12 @@ x-servicio: &servicio
     target: server
   image: myriota-server:latest
   restart: unless-stopped
-  env_file: .env
-  environment:
-    DB_HOST: db
-    NODE_ENV: production
+  # Sin env_file: cada servicio recibe solo sus variables (abajo), tomadas del .env. Así la ingesta,
+  # la única expuesta a internet, no ve el JWT_SECRET, el pepper ni las claves de base de los otros.
   depends_on:
-    db:
-      condition: service_healthy
+    # Arrancan cuando "migrar" terminó bien: tablas y permisos listos.
+    migrar:
+      condition: service_completed_successfully
   logging:
     driver: json-file
     options:
@@ -58,6 +57,23 @@ services:
       DB_HOST: db
       NODE_ENV: production
       PORT: "4000"
+      # Usuario de mínimo privilegio (S-10), no el dueño de la base.
+      DB_MIGRAR: "no"
+      DB_NAME: ${DB_NAME}
+      DB_USER: myriota_api
+      DB_PASSWORD: ${DB_PASSWORD_API}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      # Al rotar el pepper, agregar aquí PASSWORD_PEPPER_V2_BASE64 (y siguientes).
+      PASSWORD_PEPPER_CURRENT_VERSION: ${PASSWORD_PEPPER_CURRENT_VERSION}
+      PASSWORD_PEPPER_V1_BASE64: ${PASSWORD_PEPPER_V1_BASE64}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      SEED_USER_EMAIL: ${SEED_USER_EMAIL}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD}
+      SEED_USER_NAME: ${SEED_USER_NAME:-Administrador}
+      MYRIOTA_API_TOKEN: ${MYRIOTA_API_TOKEN}
+      SITE_LATITUDE: ${SITE_LATITUDE}
+      SITE_LONGITUDE: ${SITE_LONGITUDE}
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "node", "-e", "require('net').connect(4000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
@@ -73,6 +89,11 @@ services:
       DB_HOST: db
       NODE_ENV: production
       INGEST_PORT: "4100"
+      DB_MIGRAR: "no"
+      DB_NAME: ${DB_NAME}
+      DB_USER: myriota_ingest
+      DB_PASSWORD: ${DB_PASSWORD_INGEST}
+      INGEST_SECRET: ${INGEST_SECRET}
     mem_limit: 128m
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
@@ -84,7 +105,36 @@ services:
     <<: *servicio
     working_dir: /app/apps/worker
     command: ["node", "--import", "tsx", "src/main.ts"]
+    environment:
+      DB_HOST: db
+      NODE_ENV: production
+      DB_MIGRAR: "no"
+      DB_NAME: ${DB_NAME}
+      DB_USER: myriota_worker
+      DB_PASSWORD: ${DB_PASSWORD_WORKER}
     mem_limit: 128m
+
+  # Corre una vez en cada "up" con el usuario dueño: crea o actualiza tablas y permisos, y termina.
+  # Es el único contenedor con la clave del dueño además de la base.
+  migrar:
+    image: timescale/timescaledb:2.17.2-pg16
+    restart: "no"
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_PASSWORD_API: ${DB_PASSWORD_API}
+      DB_PASSWORD_INGEST: ${DB_PASSWORD_INGEST}
+      DB_PASSWORD_WORKER: ${DB_PASSWORD_WORKER}
+    entrypoint: ["sh", "/sql/base/migrar.sh"]
+    volumes:
+      - ./db:/sql/base:ro
+      - ./apps/api/db:/sql/api:ro
+      - ./apps/ingest/db:/sql/ingest:ro
+      - ./apps/worker/db:/sql/worker:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: timescale/timescaledb:2.17.2-pg16

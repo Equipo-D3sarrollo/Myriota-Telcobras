@@ -11,6 +11,19 @@ Todo corre en Docker con `docker-compose.prod.yml`. El servidor solo necesita Do
 | `ingest` | Recibe los POST del Destination HTTP de Myriota | No (solo vía proxy en `/ingest`) |
 | `worker` | Decodifica la bandeja a `lecturas` o `dead_letter` | No |
 | `db` | PostgreSQL + TimescaleDB | No |
+| `migrar` | Crea o actualiza tablas y usuarios de la base en cada `up`, y termina | No |
+
+## Usuarios de la base (S-10)
+
+El dueño de la base (`DB_USER`) solo lo usa `migrar`. Cada servicio entra con su propio usuario, sin permiso para crear, borrar ni alterar tablas (`db/permisos.sql`):
+
+| Usuario | Puede |
+|---|---|
+| `myriota_ingest` | Insertar en `bandeja_entrada`. Nada más: no lee ni los mensajes que guarda |
+| `myriota_worker` | Leer y marcar `bandeja_entrada`; insertar en `lecturas` y `dead_letter` |
+| `myriota_api` | Leer, crear y editar `usuarios`, `tickets` y `ticket_mensajes`; leer `lecturas` |
+
+Cada contenedor recibe solo sus variables, no el `.env` completo. Para cambiar una clave: editarla en `.env` y repetir el `up`; `migrar` la actualiza. En desarrollo (`npm run dev`) todo sigue con el usuario dueño.
 
 ## Requisitos previos
 
@@ -25,6 +38,7 @@ Todo corre en Docker con `docker-compose.prod.yml`. El servidor solo necesita Do
    - `DOMINIO` con el dominio real.
    - `CORS_ORIGINS=https://<dominio>`.
    - `JWT_SECRET`, `PASSWORD_PEPPER_V1_BASE64`, `DB_PASSWORD`, `INGEST_SECRET`, `SEED_USER_*`.
+   - `DB_PASSWORD_API`, `DB_PASSWORD_INGEST`, `DB_PASSWORD_WORKER`: tres claves distintas. Sin ellas `migrar` falla y nada arranca.
    - `MYRIOTA_API_TOKEN` y `SITE_LATITUDE`/`SITE_LONGITUDE` para las pasadas.
 3. `docker compose -f docker-compose.prod.yml up -d --build`
 4. Revisar: `docker compose -f docker-compose.prod.yml ps` (todos `healthy` o `running`) y abrir `https://<dominio>`.
@@ -39,6 +53,5 @@ Todo corre en Docker con `docker-compose.prod.yml`. El servidor solo necesita Do
 
 ## Pendientes antes de publicar
 
-- Usuario de base de datos de mínimo privilegio para api, ingest y worker (S-10).
 - Revisar la política de contenido (CSP) en el navegador con la web real: mapa, video del login y fuentes.
 - Respaldos automáticos.

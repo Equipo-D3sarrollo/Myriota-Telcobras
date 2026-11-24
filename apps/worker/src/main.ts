@@ -62,7 +62,10 @@ async function procesarPendientes(): Promise<number> {
 }
 
 async function main() {
-  await pool.query(readFileSync(resolve(__dirname, '..', 'db', '001_lecturas.sql'), 'utf8'));
+  // En producción las tablas las crea el contenedor "migrar" y este usuario no tiene permiso de DDL (S-10).
+  if (process.env.DB_MIGRAR !== 'no') {
+    await pool.query(readFileSync(resolve(__dirname, '..', 'db', '001_lecturas.sql'), 'utf8'));
+  }
   console.log('worker listo');
   // shortcut: sondeo cada 5 s en lugar de pg-boss (ADR 002), basta con 4 mensajes/día; cambiar si el volumen crece.
   for (;;) {

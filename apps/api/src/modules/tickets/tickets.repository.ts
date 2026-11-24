@@ -51,6 +51,7 @@ export class TicketsRepository implements OnModuleInit, OnModuleDestroy {
   private readonly pool = nuevoPool(3);
 
   async onModuleInit(): Promise<void> {
+    if (process.env.DB_MIGRAR === 'no') return; // producción: tablas del contenedor "migrar" (S-10)
     // 001 también aquí (es idempotente): Nest no garantiza que UsersRepository arranque antes.
     await this.pool.query(sql('001_usuarios.sql'));
     await this.pool.query(sql('002_tickets.sql'));

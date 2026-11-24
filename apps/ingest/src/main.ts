@@ -23,7 +23,10 @@ const pool = new Pool({
 
 async function main() {
   // shortcut: migración simple al arrancar, pasar a una herramienta de migraciones cuando haya más de una tabla.
-  await pool.query(readFileSync(resolve(__dirname, '..', 'db', '001_bandeja.sql'), 'utf8'));
+  // En producción las tablas las crea el contenedor "migrar" y este usuario no tiene permiso de DDL (S-10).
+  if (process.env.DB_MIGRAR !== 'no') {
+    await pool.query(readFileSync(resolve(__dirname, '..', 'db', '001_bandeja.sql'), 'utf8'));
+  }
 
   const servidor = crearServidor(requerido('INGEST_SECRET'), async (m) => {
     const r = await pool.query(

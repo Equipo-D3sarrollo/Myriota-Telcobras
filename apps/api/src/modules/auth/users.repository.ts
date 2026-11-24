@@ -63,7 +63,10 @@ export class UsersRepository implements OnModuleInit, OnModuleDestroy {
   constructor(@Inject(PasswordHashingService) private readonly hashing: PasswordHashingService) {}
 
   async onModuleInit(): Promise<void> {
-    await this.pool.query(readFileSync(resolve(__dirname, '..', '..', '..', 'db', '001_usuarios.sql'), 'utf8'));
+    // En producción las tablas las crea el contenedor "migrar" y este usuario no tiene permiso de DDL (S-10).
+    if (process.env.DB_MIGRAR !== 'no') {
+      await this.pool.query(readFileSync(resolve(__dirname, '..', '..', '..', 'db', '001_usuarios.sql'), 'utf8'));
+    }
     const email = process.env.SEED_USER_EMAIL?.trim().toLowerCase();
     const password = process.env.SEED_USER_PASSWORD;
     if (!email || !password) {
