@@ -33,11 +33,11 @@ if (!['localhost', '127.0.0.1'].includes(new URL(URL_INGESTA).hostname)) {
   process.exit(1);
 }
 
-// IDs con "sim": nunca chocan con un módulo real (10 caracteres hexadecimales).
+// IDs "aaaaaa…": hexadecimales como los reales (la API exige 10 hex) y fáciles de reconocer como falsos.
 const dispositivos = [
-  { id: 'sim0000001', lat: 3.4516, lon: -76.532, temp: 26, bateria: 3600 }, // Cali
-  { id: 'sim0000002', lat: 4.711, lon: -74.0721, temp: 15, bateria: 3400 }, // Bogotá
-  { id: 'sim0000003', lat: -4.2153, lon: -69.9406, temp: 30, bateria: 3200 }, // Leticia
+  { id: 'aaaaaa0001', lat: 3.4516, lon: -76.532, temp: 26, bateria: 3600 }, // Cali
+  { id: 'aaaaaa0002', lat: 4.711, lon: -74.0721, temp: 15, bateria: 3400 }, // Bogotá
+  { id: 'aaaaaa0003', lat: -4.2153, lon: -69.9406, temp: 30, bateria: 3200 }, // Leticia
 ].map((d) => ({ ...d, seq: 0 }));
 
 /** Mensaje "tracker" de 20 B, el mismo formato que decodifica packages/contracts/src/tracker.ts. */
