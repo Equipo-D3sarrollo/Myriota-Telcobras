@@ -20,12 +20,26 @@ export function HeroVideo() {
   const t = useTheme();
   const ref = useRef<HTMLVideoElement>(null);
   const [auto] = useState(() => !evitarVideo());
+  // El video (~3 MB) se pide cuando la página ya cargó: mientras tanto se ve el póster y el login
+  // queda usable antes (en móvil el video retrasaba la primera pintura completa varios segundos).
+  const [cargar, setCargar] = useState(false);
+  useEffect(() => {
+    if (!auto) return;
+    const empezar = () => setCargar(true);
+    if (document.readyState === 'complete') {
+      const id = setTimeout(empezar, 1500);
+      return () => clearTimeout(id);
+    }
+    const alCargar = () => setTimeout(empezar, 1500);
+    window.addEventListener('load', alCargar, { once: true });
+    return () => window.removeEventListener('load', alCargar);
+  }, [auto]);
 
   // React no pone el atributo muted en el HTML y el navegador bloquea el autoplay: se fija a mano y se arranca.
   // Al salir del login el componente se desmonta: se corta la descarga y se libera el video.
   useEffect(() => {
     const v = ref.current;
-    if (!v || !auto) return;
+    if (!v || !cargar) return;
     v.muted = true;
     v.play().catch(() => undefined);
     return () => {
@@ -33,16 +47,16 @@ export function HeroVideo() {
       v.removeAttribute('src');
       v.load();
     };
-  }, [auto]);
+  }, [cargar]);
 
   return (
     <View style={StyleSheet.absoluteFill}>
       <video
         ref={ref}
-        src={VIDEO}
+        src={cargar ? VIDEO : undefined}
         poster={POSTER}
-        autoPlay={auto}
-        preload={auto ? 'auto' : 'none'}
+        autoPlay={cargar}
+        preload={cargar ? 'auto' : 'none'}
         muted
         loop
         playsInline

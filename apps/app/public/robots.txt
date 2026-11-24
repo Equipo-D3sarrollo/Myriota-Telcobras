@@ -1,0 +1,3 @@
+# Plataforma privada: no se indexa.
+User-agent: *
+Disallow: /

@@ -1,12 +1,15 @@
 import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useBarraWeb } from '../components/barraWeb';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { ThemeModeProvider, useTheme } from '../constants/theme';
+import { useMyriotaFonts } from '../screens/myriota/MyriotaUI';
 
 function Routes() {
   const { status } = useAuth();
   const t = useTheme();
+  useBarraWeb(t);
 
   if (status === 'loading') {
     return (
@@ -29,6 +32,7 @@ function Routes() {
 }
 
 export default function RootLayout() {
+  useMyriotaFonts(); // Inter, una sola vez; no bloquea el primer pintado
   return (
     <ThemeModeProvider>
       <AuthProvider>

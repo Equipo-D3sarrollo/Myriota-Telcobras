@@ -4,8 +4,16 @@ export interface AuthUser {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'viewer';
+  role: Rol;
 }
+
+/** admin: todo. usuario: solo sus dispositivos. cnm: Centro Nacional de Monitoreo, ve todo sin gestionar. */
+export type Rol = 'admin' | 'usuario' | 'cnm';
+export const ROL_ETIQUETA: Record<Rol, string> = {
+  admin: 'Administrador',
+  usuario: 'Usuario',
+  cnm: 'Centro Nacional de Monitoreo',
+};
 
 export async function apiLogin(email: string, password: string): Promise<{ user: AuthUser; token?: string }> {
   try {

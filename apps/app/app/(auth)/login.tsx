@@ -78,11 +78,11 @@ function LoginContent() {
   }
 
   const form = (
-    <View style={[s.card, { backgroundColor: t.surface, boxShadow: t.shadow }]}>
-      <Text accessibilityRole="header" style={[s.title, { color: t.text }]}>
+    <View style={[s.card, { backgroundColor: t.surface, boxShadow: t.shadow }, wide && s.cardG]}>
+      <Text accessibilityRole="header" style={[s.title, { color: t.text }, wide && s.titleG]}>
         Inicia sesión
       </Text>
-      <Text style={[s.subtitle, { color: t.textMuted }]}>Ingresa con tu cuenta para ver tus dispositivos.</Text>
+      <Text style={[s.subtitle, { color: t.textMuted }, wide && s.subtitleG]}>Ingresa con tu cuenta para ver tus dispositivos.</Text>
 
       {formError ? (
         <View
@@ -95,8 +95,9 @@ function LoginContent() {
         </View>
       ) : null}
 
-      <View style={{ gap: space.md }}>
+      <View style={{ gap: wide ? space.lg - 4 : space.md }}>
         <TextField
+          grande={wide}
           label="Correo electrónico"
           value={email}
           onChangeText={setEmail}
@@ -111,6 +112,7 @@ function LoginContent() {
           placeholder="nombre@empresa.com"
         />
         <TextField
+          grande={wide}
           ref={passwordRef}
           label="Contraseña"
           value={password}
@@ -124,11 +126,11 @@ function LoginContent() {
         />
       </View>
 
-      <PrimaryButton title={loading ? 'Entrando…' : 'Entrar'} onPress={submit} loading={loading} />
+      <PrimaryButton title={loading ? 'Entrando…' : 'Entrar'} onPress={submit} loading={loading} grande={wide} />
     </View>
   );
 
-  const help = <Text style={[s.help, { color: t.textMuted }]}>¿Problemas para ingresar? Contacta a tu administrador.</Text>;
+  const help = <Text style={[s.help, { color: t.textMuted }, wide && s.helpG]}>¿Problemas para ingresar? Escribe a centrodegestion@telcobras.com</Text>;
 
   const hero = (
     <>
@@ -149,7 +151,7 @@ function LoginContent() {
             <View style={{ gap: space.md }}>
               {FEATURES.map((f) => (
                 <View key={f.icon} style={s.featureRow}>
-                  <Feather name={f.icon} size={20} color={t.heroAccent} accessibilityElementsHidden />
+                  <Feather name={f.icon} size={24} color={t.heroAccent} accessibilityElementsHidden />
                   <Text style={[s.featureText, { color: t.onHero }]}>{f.text}</Text>
                 </View>
               ))}
@@ -159,7 +161,7 @@ function LoginContent() {
 
         <View style={s.formPanel}>
           {/* Las órbitas cargan en diferido y no bloquean nada. */}
-          <Image source={ORBITS} alt="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />
+          <Image source={ORBITS} alt="" accessibilityLabel="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.formScroll}>
             {form}
             {help}
@@ -178,7 +180,7 @@ function LoginContent() {
           <View style={s.mobileHeroContent}>{hero}</View>
         </SafeAreaView>
         <View style={s.mobileForm}>
-          {WEB && <Image source={ORBITS} alt="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />}
+          {WEB && <Image source={ORBITS} alt="" accessibilityLabel="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />}
           {form}
           {help}
         </View>
@@ -204,19 +206,24 @@ const s = StyleSheet.create({
   headlineSmall: { fontSize: 30, lineHeight: 38 },
   split: { flex: 1, flexDirection: 'row' },
   heroPanel: { flex: 1, justifyContent: 'center', overflow: 'hidden' },
-  heroContent: { gap: space.lg, padding: space.xxl, maxWidth: 560 },
+  heroContent: { gap: space.lg + 4, padding: space.xxl, maxWidth: 680 },
   formPanel: { flex: 1, overflow: 'hidden' },
   formScroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: space.xl },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4 },
   logo: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   brandName: { fontWeight: '800', letterSpacing: 0.5 },
-  headline: { fontSize: 40, lineHeight: 48, fontWeight: '800' },
+  headline: { fontSize: 52, lineHeight: 62, fontWeight: '800' },
   featureRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4 },
-  featureText: { fontSize: 16, flexShrink: 1 },
+  featureText: { fontSize: 19, flexShrink: 1 },
   card: { borderRadius: radius.lg, padding: space.lg, gap: space.lg, width: '100%', maxWidth: 440 },
   title: { fontSize: 24, fontWeight: '800' },
   subtitle: { fontSize: 15, lineHeight: 22, marginTop: -space.sm },
   alert: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.md, padding: space.md },
   alertText: { fontSize: 14, flexShrink: 1, fontWeight: '600' },
   help: { fontSize: 13, textAlign: 'center' },
+  // Pantalla ancha: tarjeta y letras más grandes.
+  cardG: { maxWidth: 540, padding: space.xl + 8, gap: space.lg + 4 },
+  titleG: { fontSize: 32 },
+  subtitleG: { fontSize: 17, lineHeight: 26 },
+  helpG: { fontSize: 15, marginTop: space.md },
 });

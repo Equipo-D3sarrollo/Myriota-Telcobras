@@ -1,109 +1,154 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Card, Magnitud, Pendiente } from '../../components/panel';
-import { radius, space, useModo, useTheme, type Theme } from '../../constants/theme';
+import { useRouter } from 'expo-router';
+import { Grafica } from '../../components/Grafica';
+import { Card, Chip, colorEstado, ESTADO, Magnitud, Pendiente } from '../../components/panel';
+import { radius, space, useTheme } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
-import { apiDispositivos, apiLecturas, apiProximaPasada, type Dispositivo, type Lectura } from '../../services/dispositivos';
-import { frescura, haceCuanto, type Frescura } from '../../services/frescura';
-import { enCuanto, type Pasada } from '../../services/pasadas';
+import { apiDispositivos, apiLecturas, type Dispositivo, type Lectura } from '../../services/dispositivos';
+import { frescura, haceCuanto } from '../../services/frescura';
+import { enCuanto, horaLocal } from '../../services/pasadas';
+import { usePasadas } from '../../services/usePasadas';
+import PanelScreen, { type PanelDatos } from '../../screens/PanelScreen';
+import { MYRIOTA_MIN_WIDTH, useMyriotaNavigate } from '../../screens/myriota/MyriotaUI';
 
-// El estado se dice con icono y texto, no solo con color.
-const ESTADO: Record<Frescura, { texto: string; icono: keyof typeof Feather.glyphMap }> = {
-  live: { texto: 'Al día', icono: 'check-circle' },
-  idle: { texto: 'Con retraso', icono: 'clock' },
-  stale: { texto: 'Desactualizado', icono: 'alert-triangle' },
-  unknown: { texto: 'Sin hora confiable', icono: 'help-circle' },
-};
+const HORA = 3_600_000;
+const RANGOS = [
+  { id: '24h', etiqueta: '24 h', ms: 24 * HORA },
+  { id: '7d', etiqueta: '7 días', ms: 7 * 24 * HORA },
+  { id: '30d', etiqueta: '30 días', ms: 30 * 24 * HORA },
+] as const;
 
-function colorEstado(t: Theme, f: Frescura): string {
-  return f === 'live' ? t.success : f === 'idle' ? t.warning : f === 'stale' ? t.danger : t.textMuted;
-}
-
-function BotonIcono({ icono, etiqueta, onPress }: { icono: keyof typeof Feather.glyphMap; etiqueta: string; onPress: () => void }) {
+/** Resumen de la próxima ventana; el detalle vive en la pestaña Satélite. */
+function TarjetaVentana() {
   const t = useTheme();
+  const router = useRouter();
+  const { pasadas, ahora } = usePasadas();
+  const p = pasadas?.[0];
+  const texto = p ? enCuanto(p, ahora) : 'Sin datos aún';
   return (
     <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={etiqueta}
-      style={({ pressed }) => [s.boton, { backgroundColor: t.surfaceMuted, borderColor: t.border, opacity: pressed ? 0.6 : 1 }]}
+      onPress={() => router.navigate('/satelite')}
+      accessibilityRole="link"
+      accessibilityLabel={`Siguiente ventana de satélite: ${texto}${p ? `, a las ${horaLocal(p.inicio)}` : ''}. Ver todas`}
+      style={({ pressed }) => [
+        s.ventana,
+        { backgroundColor: t.surface, borderColor: t.bordeTarjeta, boxShadow: t.sombraSuave, opacity: pressed ? 0.7 : 1 },
+      ]}
     >
-      <Feather name={icono} size={20} color={t.text} />
-    </Pressable>
-  );
-}
-
-function Barra({ wide, pasada }: { wide: boolean; pasada: Pasada | null }) {
-  const t = useTheme();
-  const { signOut } = useAuth();
-  const { setModo } = useModo();
-  const oscuro = t.bg === '#0A0F1C';
-  return (
-    <View style={[s.barra, { backgroundColor: t.surface, borderColor: t.border }]}>
-      <View style={[s.logo, { backgroundColor: t.primary }]}>
-        <Feather name="radio" size={20} color={t.onPrimary} />
+      <View style={[s.ventanaIcono, { backgroundColor: t.acento }]}>
+        <Feather name="radio" size={22} color={t.brand} />
       </View>
-      <Text accessibilityRole="header" style={[s.marca, { color: t.text }]}>Myriota</Text>
-      <View style={{ flex: 1 }} />
-      {wide && <VentanaSatelite pasada={pasada} />}
-      <BotonIcono
-        icono={oscuro ? 'sun' : 'moon'}
-        etiqueta={oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-        onPress={() => setModo(oscuro ? 'light' : 'dark')}
-      />
-      <BotonIcono icono="log-out" etiqueta="Cerrar sesión" onPress={() => void signOut()} />
-    </View>
-  );
-}
-
-// Ventana de satélite (Access Times de Myriota). Una ventana no garantiza que el equipo envíe en ese
-// momento, por eso el rótulo dice "ventana" y no "llegada del dato".
-function VentanaSatelite({ pasada }: { pasada: Pasada | null }) {
-  const t = useTheme();
-  const hora = pasada
-    ? new Date(pasada.inicio).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
-    : null;
-  return (
-    <View
-      accessible
-      accessibilityLabel={pasada ? `Próxima ventana de satélite ${enCuanto(pasada)}, a las ${hora}` : 'Próxima ventana de satélite: sin datos'}
-      style={[s.ventana, { backgroundColor: t.surfaceMuted, borderColor: t.border }]}
-    >
-      <Feather name="radio" size={20} color={t.primary} />
-      <View>
-        <Text style={[s.nota, { color: t.textMuted }]}>Próxima ventana de satélite</Text>
-        <Text style={[s.nota, { color: t.text, fontWeight: '700' }]}>
-          {pasada ? `${enCuanto(pasada)} · ${hora}` : 'Sin datos aún'}
+      <View style={{ flex: 1 }}>
+        <Text style={[s.etiquetaMin, { color: t.textMuted }]}>SIGUIENTE VENTANA DE SATÉLITE</Text>
+        <Text style={[s.destacado, { color: t.text }]}>
+          {texto}
+          {p ? <Text style={[s.nota, { color: t.textMuted, fontWeight: '400' }]}>  ·  {horaLocal(p.inicio)}</Text> : null}
         </Text>
       </View>
-    </View>
+      <Feather name="chevron-right" size={20} color={t.primary} />
+    </Pressable>
   );
 }
 
 function Actividad({ lecturas }: { lecturas: Lectura[] | null }) {
   const t = useTheme();
   return (
-    <Card titulo="Actividad reciente">
+    <Card titulo="Actividad reciente" subtitulo="Últimas comunicaciones del sistema" style={{ flex: 1, minWidth: 280 }}>
       {lecturas === null && <ActivityIndicator color={t.primary} />}
-      {lecturas?.map((l) => (
-        <View key={l.horaDispositivo} style={[s.fila, s.actividad, { borderColor: t.border }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.nota, { color: t.text, fontWeight: '600' }]}>Mensaje recibido</Text>
+      {lecturas?.length === 0 && <Pendiente icono="inbox" texto="Aún no llegan mensajes." />}
+      {lecturas?.slice(0, 5).map((l, i, arr) => (
+        <View key={l.horaDispositivo} style={s.linea}>
+          <View style={s.eje}>
+            <View style={[s.nodo, { backgroundColor: i === 0 ? t.brand : t.acento, borderColor: t.brand }]} />
+            {i < arr.length - 1 && <View style={[s.tramo, { backgroundColor: t.border }]} />}
+          </View>
+          <View style={{ flex: 1, paddingBottom: space.md }}>
+            <Text style={[s.nota, { color: t.text, fontWeight: '600' }]}>
+              Mensaje recibido: {l.temperaturaC.toFixed(1)} °C
+              {l.bateriaMv !== null ? ` · ${(l.bateriaMv / 1000).toFixed(2)} V` : ''}
+            </Text>
             <Text style={[s.nota, { color: t.textMuted }]}>
-              {l.temperaturaC.toFixed(1)} °C · medido {haceCuanto(l.horaDispositivo)}
+              {new Date(l.horaDispositivo).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              {' · '}hace {haceCuanto(l.horaDispositivo).replace(/^hace /, '')}
             </Text>
           </View>
-          <View style={[s.punto, { backgroundColor: t.primary }]} />
         </View>
       ))}
     </Card>
   );
 }
 
+/** Temperatura de las lecturas guardadas. Cuando el equipo envíe energía, aquí va la generación. */
+function Historial({ lecturas }: { lecturas: Lectura[] | null }) {
+  const t = useTheme();
+  const [rango, setRango] = useState<(typeof RANGOS)[number]>(RANGOS[0]);
+
+  const puntos = useMemo(() => {
+    const todos = (lecturas ?? []).map((l) => ({ t: Date.parse(l.horaDispositivo), v: l.temperaturaC })).sort((a, b) => a.t - b.t);
+    // La ventana termina en la última lectura, no en "ahora": un dato viejo no deja la gráfica vacía.
+    const fin = todos.at(-1)?.t ?? 0;
+    return todos.filter((p) => p.t >= fin - rango.ms);
+  }, [lecturas, rango]);
+
+  return (
+    <Card
+      titulo="Historial de temperatura"
+      subtitulo={puntos.length ? `Hasta ${new Date(puntos.at(-1)!.t).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Sin lecturas'}
+      derecha={
+        <View accessibilityRole="radiogroup" style={[s.tabs, { backgroundColor: t.acento }]}>
+          {RANGOS.map((r) => (
+            <Pressable
+              key={r.id}
+              onPress={() => setRango(r)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: r.id === rango.id }}
+              aria-checked={r.id === rango.id}
+              style={[s.tab, r.id === rango.id && { backgroundColor: t.surface }]}
+            >
+              <Text style={{ fontSize: 13, fontWeight: '600', color: r.id === rango.id ? t.text : t.textMuted }}>{r.etiqueta}</Text>
+            </Pressable>
+          ))}
+        </View>
+      }
+      style={{ flex: 2, minWidth: 320 }}
+    >
+      {lecturas === null ? (
+        <ActivityIndicator color={t.primary} />
+      ) : puntos.length < 2 ? (
+        <Pendiente icono="trending-up" texto="Se necesitan al menos 2 lecturas en este rango para dibujar la curva." />
+      ) : (
+        <Grafica puntos={puntos} unidad="°C" etiqueta="Temperatura" />
+      )}
+    </Card>
+  );
+}
+
+function Instalacion({ lista }: { lista: Dispositivo[] }) {
+  const t = useTheme();
+  return (
+    <Card titulo="Tu instalación" derecha={<Chip texto={`${lista.length} ${lista.length === 1 ? 'equipo' : 'equipos'}`} color={t.brand} />}>
+      {lista.map((d) => {
+        const f = frescura(d.ultima.horaDispositivo);
+        return (
+          <View key={d.terminalId} style={[s.equipo, { borderColor: t.border }]}>
+            <View style={[s.ventanaIcono, { backgroundColor: t.acento }]}>
+              <Feather name="cpu" size={20} color={t.brand} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.nota, { color: t.text, fontWeight: '700' }]}>Módulo {d.terminalId}</Text>
+              <Text style={[s.nota, { color: t.textMuted }]}>Último dato {haceCuanto(d.ultima.horaDispositivo)}</Text>
+            </View>
+            <Chip texto={ESTADO[f].texto} color={colorEstado(t, f)} icono={ESTADO[f].icono} />
+          </View>
+        );
+      })}
+    </Card>
+  );
+}
+
+/** Panel: resumen. El detalle de satélite y la cuenta tienen su propia pestaña. */
 export default function HomeScreen() {
   const t = useTheme();
   const { user } = useAuth();
@@ -112,19 +157,16 @@ export default function HomeScreen() {
 
   const [lista, setLista] = useState<Dispositivo[] | null>(null);
   const [lecturas, setLecturas] = useState<Lectura[] | null>(null);
-  const [pasada, setPasada] = useState<Pasada | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recargando, setRecargando] = useState(false);
 
   const cargar = useCallback(async () => {
-    // Las pasadas son un extra: si fallan, el tablero sigue y la tarjeta dice "Sin datos".
-    apiProximaPasada().then(setPasada, () => setPasada(null));
     try {
       const ds = await apiDispositivos();
       setLista(ds);
       setError(null);
       // shortcut: un solo dispositivo; con varios sitios habrá selector (y alcance por cliente, S-07).
-      setLecturas(ds[0] ? await apiLecturas(ds[0].terminalId) : []);
+      setLecturas(ds[0] ? await apiLecturas(ds[0].terminalId, 500) : []);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudieron cargar los dispositivos.');
     }
@@ -134,27 +176,14 @@ export default function HomeScreen() {
     void cargar();
   }, [cargar]);
 
-  // Cada 30 s se redibuja "en X min"; al terminar la ventana se pide la siguiente.
-  const [ahora, setAhora] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setAhora(Date.now()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  useEffect(() => {
-    if (pasada && ahora > Date.parse(pasada.fin)) apiProximaPasada().then(setPasada, () => setPasada(null));
-  }, [ahora, pasada]);
-  // Sin dato (falló o no hay ventana en 3 días): reintenta cada 5 min.
-  useEffect(() => {
-    if (pasada) return;
-    const id = setInterval(() => apiProximaPasada().then(setPasada, () => undefined), 5 * 60_000);
-    return () => clearInterval(id);
-  }, [pasada]);
-
   const alRecargar = async () => {
     setRecargando(true);
     await cargar();
     setRecargando(false);
   };
+
+  const { pasadas, ahora } = usePasadas();
+  const navegar = useMyriotaNavigate();
 
   const d = lista?.[0];
   const u = d?.ultima;
@@ -162,44 +191,30 @@ export default function HomeScreen() {
   const { texto, icono } = ESTADO[f];
   const viejo = f !== 'live'; // un dato viejo se ve viejo
 
-  const bateria = (
-    <Magnitud
-      titulo="Batería"
-      icono="battery"
-      valor={u?.bateriaMv != null ? `${(u.bateriaMv / 1000).toFixed(2)} V` : null}
-      nota={u ? `Medido ${haceCuanto(u.horaDispositivo)}` : undefined}
-      atenuado={viejo}
-    />
-  );
-  const temperatura = (
-    <Magnitud
-      titulo="Temperatura"
-      icono="thermometer"
-      valor={u ? `${u.temperaturaC.toFixed(1)} °C` : null}
-      nota={u ? texto : undefined}
-      atenuado={viejo}
-    />
-  );
-  const generacion = <Magnitud titulo="Generación actual" icono="sun" valor={null} nota="El equipo aún no envía energía" />;
-  const rendimiento = <Magnitud titulo="Rendimiento diario" icono="zap" valor={null} nota="El equipo aún no envía energía" />;
-  const historial = (
-    <Card titulo="Historial de generación" flex={wide}>
-      <Pendiente icono="bar-chart-2" texto="La curva aparecerá cuando el equipo envíe energía." />
-    </Card>
-  );
-  const impacto = (
-    <Card titulo="Impacto ecológico">
-      <Pendiente icono="feather" texto="Se calcula desde la energía generada. Pendiente de definir el factor de emisión." />
-    </Card>
-  );
-  const estado = u && d && (
-    <View style={s.fila}>
-      <Feather name={icono} size={18} color={colorEstado(t, f)} />
-      <Text style={[s.nota, { color: colorEstado(t, f), fontWeight: '700' }]}>
-        {texto} · módulo {d.terminalId}
-      </Text>
-    </View>
-  );
+  // Escritorio ancho: diseño de Figma con los mismos datos. Más angosto: la pantalla adaptable de abajo.
+  if (width >= MYRIOTA_MIN_WIDTH) {
+    const prox = pasadas?.[0];
+    const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+    const datos: PanelDatos = {
+      usuario: user?.name ?? '',
+      estado: u ? { label: texto, color: colorEstado(t, f) } : null,
+      ultimaLectura: u ? `Última lectura ${haceCuanto(u.horaDispositivo)}` : null,
+      fechaLectura: u ? `Última lectura · ${fecha(u.horaDispositivo)}` : 'Sin lecturas',
+      proxima: prox ? { enCuanto: enCuanto(prox, ahora), hora: horaLocal(prox.inicio) } : null,
+      temperatura: u ? { valor: u.temperaturaC.toFixed(1), estado: texto, desactualizado: viejo } : null,
+      actividad: (lecturas ?? []).map((l) => ({
+        titulo: `Mensaje recibido: ${l.temperaturaC.toFixed(1)} °C${l.bateriaMv !== null ? ` · ${(l.bateriaMv / 1000).toFixed(2)} V` : ''}`,
+        sub: `Módulo ${d?.terminalId ?? ''} · ${fecha(l.horaDispositivo)}, ${horaLocal(l.horaDispositivo)}`,
+      })),
+      actividadFecha: lecturas?.[0] ? fecha(lecturas[0].horaDispositivo).toUpperCase() : null,
+      equipos: (lista ?? []).map((x) => {
+        const fx = frescura(x.ultima.horaDispositivo);
+        return { nombre: `Módulo ${x.terminalId}`, id: x.terminalId.toUpperCase(), estado: ESTADO[fx].texto, color: colorEstado(t, fx) };
+      }),
+      aviso: error,
+    };
+    return <PanelScreen datos={datos} onNavigate={navegar} />;
+  }
 
   let cuerpo;
   if (error) {
@@ -216,59 +231,82 @@ export default function HomeScreen() {
         <Pendiente icono="radio" texto="Aún no hay dispositivos conectados. Cuando llegue el primer mensaje del satélite, aparecerá aquí." />
       </Card>
     );
-  } else if (wide) {
-    cuerpo = (
-      <View style={s.columnas}>
-        <View style={[s.col, { width: 300 }]}>{bateria}{temperatura}{generacion}{rendimiento}</View>
-        <View style={[s.col, { flex: 1 }]}>{historial}</View>
-        <View style={[s.col, { width: 320 }]}>{impacto}<Actividad lecturas={lecturas} /></View>
-      </View>
-    );
   } else {
     cuerpo = (
-      <View style={s.col}>
-        <VentanaSatelite pasada={pasada} />
-        {bateria}
-        {temperatura}
-        <View style={s.fila}>{generacion}{rendimiento}</View>
-        {historial}
-        <Actividad lecturas={lecturas} />
-        {impacto}
-      </View>
+      <>
+        <Text accessibilityRole="header" style={[s.seccion, { color: t.text }]}>Tu equipo de un vistazo</Text>
+        <View style={s.grid}>
+          <Magnitud
+            titulo="Batería"
+            icono="battery"
+            valor={u?.bateriaMv != null ? (u.bateriaMv / 1000).toFixed(2) : null}
+            unidad="V"
+            nota={u?.bateriaMv != null ? `Medido ${haceCuanto(u.horaDispositivo)}` : 'El equipo no reportó el voltaje'}
+            atenuado={viejo}
+          />
+          <Magnitud
+            titulo="Temperatura"
+            icono="thermometer"
+            valor={u ? u.temperaturaC.toFixed(1) : null}
+            unidad="°C"
+            chip={<Chip texto={texto} color={colorEstado(t, f)} icono={icono} />}
+            nota="Última lectura del sensor"
+            atenuado={viejo}
+          />
+          <Magnitud titulo="Generación actual" icono="sun" valor={null} nota="El equipo aún no envía energía" />
+          <Magnitud titulo="Rendimiento diario" icono="zap" valor={null} nota="El equipo aún no envía energía" />
+        </View>
+        <View style={s.grid}>
+          <Historial lecturas={lecturas} />
+          <Actividad lecturas={lecturas} />
+        </View>
+        <Instalacion lista={lista} />
+      </>
     );
   }
 
   return (
-    <SafeAreaView style={[s.fill, { backgroundColor: t.bg }]}>
-      <Barra wide={wide} pasada={pasada} />
-      <ScrollView
-        contentContainerStyle={[s.content, wide && { maxWidth: 1280 }]}
-        refreshControl={<RefreshControl refreshing={recargando} onRefresh={alRecargar} tintColor={t.primary} />}
-      >
-        <Text accessibilityRole="header" style={[s.titulo, { color: t.text }]}>
-          {wide ? 'Panel de monitoreo' : `Hola, ${user?.name}`}
-        </Text>
-        {estado}
-        {cuerpo}
-      </ScrollView>
-    </SafeAreaView>
+    <ScrollView
+      contentContainerStyle={s.content}
+      refreshControl={<RefreshControl refreshing={recargando} onRefresh={alRecargar} tintColor={t.primary} />}
+    >
+      <View style={[s.cabecera, wide && { flexDirection: 'row', alignItems: 'flex-start' }]}>
+        <View style={{ flex: 1, gap: space.sm }}>
+          <Text accessibilityRole="header" style={[s.titulo, { color: t.text }]}>Hola, {user?.name}</Text>
+          {u && (
+            <View style={s.chips}>
+              <Chip texto={texto} color={colorEstado(t, f)} icono={icono} />
+              <Chip texto={`Última lectura ${haceCuanto(u.horaDispositivo)}`} color={t.textMuted} />
+            </View>
+          )}
+        </View>
+        <View style={wide ? { width: 360 } : undefined}>
+          <TarjetaVentana />
+        </View>
+      </View>
+      {cuerpo}
+    </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  fill: { flex: 1 },
-  barra: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, borderBottomWidth: 1 },
-  logo: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  marca: { fontSize: 20, fontWeight: '800' },
-  boton: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  ventana: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
-  content: { padding: space.md, gap: space.md, width: '100%', alignSelf: 'center' },
-  titulo: { fontSize: 24, fontWeight: '800' },
-  columnas: { flexDirection: 'row', gap: space.md, alignItems: 'stretch' },
-  col: { gap: space.md },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  content: { padding: space.md, paddingTop: 0, gap: space.lg - 4, width: '100%', maxWidth: 1180, alignSelf: 'center', paddingBottom: space.xl },
+  cabecera: { gap: space.md },
+  titulo: { fontSize: 32, fontWeight: '800' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  seccion: { fontSize: 20, fontWeight: '700' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  ventana: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderRadius: radius.xl, padding: space.md },
+  ventanaIcono: { width: 48, height: 48, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
+  etiquetaMin: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
+  destacado: { fontSize: 22, fontWeight: '800' },
   nota: { fontSize: 14, lineHeight: 20 },
-  actividad: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.sm },
-  punto: { width: 10, height: 10, borderRadius: 5 },
+  linea: { flexDirection: 'row', gap: space.md },
+  eje: { alignItems: 'center', width: 14 },
+  nodo: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, marginTop: 4 },
+  tramo: { width: 2, flex: 1, marginTop: 2 },
+  tabs: { flexDirection: 'row', padding: 3, borderRadius: 999, gap: 2 },
+  tab: { minHeight: 36, paddingHorizontal: space.sm + 4, borderRadius: 999, justifyContent: 'center' },
+  equipo: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   aviso: { borderWidth: 1, borderRadius: radius.md, padding: space.md },
 });

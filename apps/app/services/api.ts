@@ -1,9 +1,14 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-/** En un dispositivo físico debe ser la IP LAN del backend (app.json → extra.apiBaseUrl), no localhost. */
+/**
+ * En un dispositivo físico debe ser la IP LAN del backend (app.json → extra.apiBaseUrl), no localhost.
+ * En la web de producción EXPO_PUBLIC_API_BASE_URL="" (se fija al exportar): misma URL que la web, vía el proxy.
+ */
 export const API_BASE_URL: string =
-  (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ?? 'http://localhost:4000';
+  process.env.EXPO_PUBLIC_API_BASE_URL ??
+  (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ??
+  'http://localhost:4000';
 
 export class ApiError extends Error {
   constructor(
@@ -27,7 +32,8 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 }
 
 export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const headers: Record<string, string> = {};
+  // Sin esta cabecera el servidor rechaza los cambios hechos con la cookie de sesión (CSRF).
+  const headers: Record<string, string> = { 'X-Requested-With': 'myriota' };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   if (Platform.OS !== 'web') {
     headers['X-Client'] = 'native';

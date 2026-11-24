@@ -20,6 +20,11 @@ const dark = {
   warning: '#FBBF24',
   onHero: '#FFFFFF',
   scrim: 'rgba(10,15,28,0.55)',
+  acento: '#1B2A47', // fondo de píldoras y avisos suaves (azul en oscuro)
+  lienzo: '#0A0F1C', // fondo de las pantallas de la app (el login usa bg)
+  bordeTarjeta: '#26344D',
+  sombraSuave: 'none',
+  brand: '#FB923C', // naranja de marca para iconos y gráficas (no para texto pequeño)
   glass: 'rgba(255,255,255,0.16)',
   glassBorder: 'rgba(255,255,255,0.55)',
   heroBg: '#2B1D10', // color mientras carga la foto
@@ -42,6 +47,11 @@ const light: typeof dark = {
   warning: '#B45309',
   onHero: '#FFFFFF',
   scrim: 'rgba(10,15,28,0.55)',
+  acento: '#FFEDD5', // naranja suave en claro
+  lienzo: '#FBF8F5',
+  bordeTarjeta: 'transparent',
+  sombraSuave: '0 4px 24px rgba(194,65,12,0.08)',
+  brand: '#F97316',
   glass: 'rgba(255,255,255,0.16)',
   glassBorder: 'rgba(255,255,255,0.55)',
   heroBg: '#2B1D10', // color mientras carga la foto
@@ -52,7 +62,7 @@ const light: typeof dark = {
 export type Theme = typeof dark;
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
-export const radius = { md: 12, lg: 20 } as const;
+export const radius = { md: 12, lg: 20, xl: 24 } as const;
 
 const ForcedLight = createContext(false);
 

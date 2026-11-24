@@ -11,9 +11,11 @@ interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   /** Campo de contraseña: agrega el botón mostrar/ocultar. */
   secret?: boolean;
   ref?: Ref<ComponentRef<typeof TextInput>>;
+  /** Pantallas grandes: letra y campo más altos. */
+  grande?: boolean;
 }
 
-export function TextField({ label, error, secret, ...input }: TextFieldProps) {
+export function TextField({ label, error, secret, grande, ...input }: TextFieldProps) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
@@ -21,8 +23,8 @@ export function TextField({ label, error, secret, ...input }: TextFieldProps) {
 
   return (
     <View style={{ gap: space.sm }}>
-      <Text style={[s.label, { color: t.text }]}>{label}</Text>
-      <View style={[s.inputRow, { backgroundColor: t.surfaceMuted, borderColor, borderWidth: focused || error ? 2 : 1 }]}>
+      <Text style={[s.label, { color: t.text }, grande && s.labelG]}>{label}</Text>
+      <View style={[s.inputRow, { backgroundColor: t.surfaceMuted, borderColor, borderWidth: focused || error ? 2 : 1 }, grande && s.campoG]}>
         <TextInput
           {...input}
           accessibilityLabel={label}
@@ -36,7 +38,7 @@ export function TextField({ label, error, secret, ...input }: TextFieldProps) {
             input.onBlur?.(e);
           }}
           placeholderTextColor={t.textMuted}
-          style={[s.input, { color: t.text }]}
+          style={[s.input, { color: t.text }, grande && s.inputG]}
         />
         {secret && (
           <Pressable
@@ -64,9 +66,10 @@ interface PrimaryButtonProps {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
+  grande?: boolean;
 }
 
-export function PrimaryButton({ title, onPress, loading, disabled }: PrimaryButtonProps) {
+export function PrimaryButton({ title, onPress, loading, disabled, grande }: PrimaryButtonProps) {
   const t = useTheme();
   const inactive = disabled || loading;
   return (
@@ -77,11 +80,12 @@ export function PrimaryButton({ title, onPress, loading, disabled }: PrimaryButt
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       style={({ pressed }) => [
         s.button,
+        grande && s.campoG,
         { backgroundColor: t.primary, opacity: inactive ? 0.55 : pressed ? 0.85 : 1 },
       ]}
     >
       {loading ? <ActivityIndicator color={t.onPrimary} /> : null}
-      <Text style={[s.buttonText, { color: t.onPrimary }]}>{title}</Text>
+      <Text style={[s.buttonText, { color: t.onPrimary }, grande && { fontSize: 18 }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -92,6 +96,9 @@ const s = StyleSheet.create({
   input: { flex: 1, fontSize: 16, paddingHorizontal: space.md, paddingVertical: 12, minHeight: MIN_TARGET },
   eye: { width: MIN_TARGET, height: MIN_TARGET, alignItems: 'center', justifyContent: 'center' },
   fieldError: { fontSize: 13 },
+  labelG: { fontSize: 16 },
+  campoG: { minHeight: 58 },
+  inputG: { fontSize: 18, minHeight: 58 },
   button: {
     minHeight: MIN_TARGET,
     borderRadius: radius.md,

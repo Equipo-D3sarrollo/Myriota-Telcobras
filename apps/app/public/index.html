@@ -6,6 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="theme-color" content="#C2410C" />
     <title>Myriota</title>
+    <meta name="description" content="Monitoreo satelital de los equipos de energía de TELCOBRAS en escuelas y kioscos digitales." />
+    <!-- Inter recortada a latín (WOFF2). swap: el texto se ve de inmediato con la fuente del sistema. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter_400Regular.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter_600SemiBold.woff2" crossorigin />
+    <style>
+      @font-face { font-family: 'Inter_400Regular'; src: url('/fonts/Inter_400Regular.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Inter_500Medium'; src: url('/fonts/Inter_500Medium.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Inter_600SemiBold'; src: url('/fonts/Inter_600SemiBold.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Inter_700Bold'; src: url('/fonts/Inter_700Bold.woff2') format('woff2'); font-display: swap; }
+    </style>
     <!-- El póster del video del login solo se usa en pantallas anchas: no se descarga en móvil. -->
     <link rel="preload" as="image" href="/img/hero-poster.webp" type="image/webp" fetchpriority="high" />
     <!-- Fondo claro desde el primer pintado (el login es claro): evita el destello antes de que cargue React. -->
