@@ -6,9 +6,10 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 import { JwtService } from './jwt.service';
 import { PasswordHashingService } from './password-hashing.service';
 import { UsersRepository } from './users.repository';
+import { UsuariosController } from './usuarios.controller';
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, UsuariosController],
   providers: [
     AuthService,
     JwtService,

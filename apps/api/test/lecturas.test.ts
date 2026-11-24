@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { conUsuariosEnMemoria } from './usuarios-en-memoria';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { LecturasModule } from '../src/modules/lecturas/lecturas.module';
 import { LecturasRepository, type LecturaDto } from '../src/modules/lecturas/lecturas.repository';
@@ -37,7 +38,7 @@ let app: INestApplication;
 let cookie: string;
 
 before(async () => {
-  const mod = await Test.createTestingModule({ imports: [AuthModule, LecturasModule] })
+  const mod = await conUsuariosEnMemoria(Test.createTestingModule({ imports: [AuthModule, LecturasModule] }))
     .overrideProvider(LecturasRepository)
     .useValue(repoFalso)
     .compile();

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { conUsuariosEnMemoria } from './usuarios-en-memoria';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { PasadasModule } from '../src/modules/pasadas/pasadas.module';
 
@@ -34,7 +35,7 @@ let app: INestApplication;
 let cookie: string;
 
 before(async () => {
-  const mod = await Test.createTestingModule({ imports: [AuthModule, PasadasModule] }).compile();
+  const mod = await conUsuariosEnMemoria(Test.createTestingModule({ imports: [AuthModule, PasadasModule] })).compile();
   app = mod.createNestApplication();
   app.setGlobalPrefix('api');
   await app.init();
@@ -60,6 +61,12 @@ test('devuelve la próxima pasada que no terminó, sin datos crudos', async () =
   assert.equal(res.body.Start, undefined);
   assert.equal(llamadas[0].auth, 'token-de-prueba');
   assert.match(llamadas[0].url, /service=service2.*sdk=2.*time_from=\d+&time_to=\d+/);
+});
+
+test('lista: solo las que no terminaron, en orden', async () => {
+  const res = await request(app.getHttpServer()).get('/api/pasadas').set('Cookie', cookie);
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.map((p: { elevacionGrados: number }) => p.elevacionGrados), [60.12, 28.94]);
 });
 
 test('segunda consulta sale de la caché', async () => {

@@ -1,5 +1,5 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { Pool } from 'pg';
+import { nuevoPool } from '../../infrastructure/db';
 
 /** Lo único que la web recibe: datos de dominio, nunca el mensaje crudo (regla 4). */
 export interface LecturaDto {
@@ -38,15 +38,7 @@ const COLUMNAS = 'terminal_id, hora_dispositivo, hora_llegada, temperatura_c, ba
 
 @Injectable()
 export class LecturasRepository implements OnModuleDestroy {
-  // shortcut: el mismo usuario de BD que el worker; crear un usuario de solo lectura (S-10) antes de publicar.
-  private readonly pool = new Pool({
-    host: '127.0.0.1',
-    port: 5432,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    max: 5,
-  });
+  private readonly pool = nuevoPool(5);
 
   async dispositivos(): Promise<DispositivoDto[]> {
     const { rows } = await this.pool.query<Fila>(
@@ -61,6 +53,16 @@ export class LecturasRepository implements OnModuleDestroy {
       `SELECT ${COLUMNAS} FROM lecturas WHERE terminal_id = $1
        ORDER BY hora_dispositivo DESC LIMIT $2`,
       [terminalId, limite],
+    );
+    return rows.map(aDto);
+  }
+
+  /** Lecturas entre dos instantes, de la más vieja a la más nueva (informe). */
+  async rango(terminalId: string, desde: Date, hasta: Date): Promise<LecturaDto[]> {
+    const { rows } = await this.pool.query<Fila>(
+      `SELECT ${COLUMNAS} FROM lecturas WHERE terminal_id = $1 AND hora_dispositivo >= $2 AND hora_dispositivo < $3
+       ORDER BY hora_dispositivo`,
+      [terminalId, desde, hasta],
     );
     return rows.map(aDto);
   }

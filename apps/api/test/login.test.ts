@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { conUsuariosEnMemoria } from './usuarios-en-memoria';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { UsersRepository } from '../src/modules/auth/users.repository';
 
@@ -22,7 +23,7 @@ let app: INestApplication;
 const creds = { email: 'ana@myriota.test', password: 'Secreta123!' };
 
 before(async () => {
-  const mod = await Test.createTestingModule({ imports: [AuthModule] }).compile();
+  const mod = await conUsuariosEnMemoria(Test.createTestingModule({ imports: [AuthModule] })).compile();
   app = mod.createNestApplication();
   app.setGlobalPrefix('api');
   await app.init();

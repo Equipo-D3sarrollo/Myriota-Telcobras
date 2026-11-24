@@ -24,8 +24,13 @@ export class PasadasService {
 
   /** La próxima pasada, o null si no está configurado o no hay ninguna en la ventana. */
   async proxima(ahora = Date.now()): Promise<PasadaDto | null> {
+    return (await this.proximas(ahora))[0] ?? null;
+  }
+
+  /** Las pasadas que no han terminado, en orden. Vacío si no está configurado. */
+  async proximas(ahora = Date.now()): Promise<PasadaDto[]> {
     const pasadas = await this.pasadas(ahora);
-    return pasadas?.find((p) => Date.parse(p.fin) > ahora) ?? null;
+    return pasadas?.filter((p) => Date.parse(p.fin) > ahora) ?? [];
   }
 
   private async pasadas(ahora: number): Promise<PasadaDto[] | null> {
