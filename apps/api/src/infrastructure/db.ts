@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-/** Pool hacia la base local. shortcut: mismo usuario de BD que el worker; crear uno de mínimo privilegio (S-10) antes de publicar. */
+/** Pool hacia la base. En desarrollo usa el usuario dueño; en producción, myriota_api, de mínimo privilegio (S-10, db/permisos.sql). */
 export const nuevoPool = (max: number) =>
   new Pool({
     host: process.env.DB_HOST ?? '127.0.0.1',

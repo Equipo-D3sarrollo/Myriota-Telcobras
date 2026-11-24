@@ -2,7 +2,7 @@
 
 App para el FlexSense que recibe tramas hex por RS-485 desde el conversor USR-TCP232-304 y las encola para el satélite. Solo para laboratorio: escucha cada 15 s y gasta batería.
 
-Fuente: Flex SDK 2.6 (https://github.com/Myriota/Flex-SDK), ejemplos `rs485_rs232` y `message`. Sin compilar ni probar en el equipo todavía.
+Fuente: Flex SDK 2.6 (https://github.com/Myriota/Flex-SDK), ejemplos `rs485_rs232` y `message`. Compilado y cargado en el FlexSense `00fabf525b` (noviembre de 2026): recibió una trama por RS-485 y respondió `OK 0`. Falta confirmar que esa trama llegó a Myriota Cloud.
 
 ## 0. Antes de tocar el equipo: respaldo del tracker
 
