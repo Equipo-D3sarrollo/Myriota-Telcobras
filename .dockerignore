@@ -1,0 +1,15 @@
+# Lo que no entra al contexto de construcción: más rápido y sin secretos en la imagen.
+**/node_modules
+**/dist
+**/.expo
+.git
+.env
+.env.*
+!.env.example
+docs
+media
+firmware
+scripts
+apps/app/android
+apps/app/ios
+**/*.log

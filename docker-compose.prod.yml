@@ -1,0 +1,119 @@
+# Producción. Arranca con: docker compose -f docker-compose.prod.yml up -d --build
+# Lee el .env de la raíz (copiado de .env.example y rellenado en el servidor).
+# Solo el proxy publica puertos; la base y los servicios quedan en la red interna de Docker.
+# Nombre propio: no choca con el docker-compose.yml de desarrollo (otro volumen de base, otros contenedores).
+name: myriota-prod
+
+x-servicio: &servicio
+  build:
+    context: .
+    target: server
+  image: myriota-server:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DB_HOST: db
+    NODE_ENV: production
+  depends_on:
+    db:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  proxy:
+    build:
+      context: .
+      target: proxy
+    image: myriota-proxy:latest
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Certificados HTTPS: si se pierden, Caddy los pide de nuevo y Let's Encrypt limita cuántos da.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+      - ingest
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    <<: *servicio
+    working_dir: /app/apps/api
+    command: ["node", "--import", "tsx", "src/main.ts"]
+    environment:
+      DB_HOST: db
+      NODE_ENV: production
+      PORT: "4000"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(4000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ingest:
+    <<: *servicio
+    working_dir: /app/apps/ingest
+    command: ["node", "--import", "tsx", "src/main.ts"]
+    environment:
+      DB_HOST: db
+      NODE_ENV: production
+      INGEST_PORT: "4100"
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    <<: *servicio
+    working_dir: /app/apps/worker
+    command: ["node", "--import", "tsx", "src/main.ts"]
+    mem_limit: 128m
+
+  db:
+    image: timescale/timescaledb:2.17.2-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    mem_limit: 512m
+    cpus: 1.0
+    command: >
+      postgres
+      -c shared_buffers=128MB
+      -c work_mem=4MB
+      -c max_connections=50
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

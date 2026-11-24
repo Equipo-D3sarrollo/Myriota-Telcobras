@@ -1,0 +1,45 @@
+# Único punto de entrada público (puertos 80 y 443). Caddy saca y renueva el certificado HTTPS
+# solo (Let's Encrypt) cuando DOMINIO es un nombre real que apunta a este servidor (S-03).
+# Con DOMINIO=localhost usa un certificado local, útil para probar en el PC.
+{$DOMINIO:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Cross-Origin-Opener-Policy "same-origin"
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		-Server
+	}
+
+	# API: la sesión web viaja en cookie; mismo dominio, así que no hace falta CORS.
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+
+	# Destination HTTP de Myriota. Tope de tamaño antes de llegar al servicio (S-14).
+	handle /ingest {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy ingest:4100
+	}
+
+	# Web exportada de Expo. Las rutas que no son archivo caen en index.html.
+	handle {
+		root * /srv
+		# S-09. MapLibre necesita blob: para sus workers y los mapas de OpenFreeMap.
+		# React Native Web escribe estilos en línea: de ahí 'unsafe-inline' solo en style-src.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self' blob:; media-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		# Archivos con huella en el nombre: cambian de nombre en cada versión, se guardan un año.
+		@huella path /_expo/static/* /assets/*
+		header @huella Cache-Control "public, max-age=31536000, immutable"
+		# Fuentes, imágenes y video con nombre fijo: una semana (si se reemplazan, tardan hasta 7 días en verse).
+		@estaticos path /fonts/* /img/* /video/*
+		header @estaticos Cache-Control "public, max-age=604800"
+		try_files {path} {path}.html /index.html
+		file_server
+	}
+}

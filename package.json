@@ -5,7 +5,8 @@
   "engines": { "node": ">=22" },
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev:api": "npm run start:dev -w @myriota/api",
+    "dev": "node scripts/dev.mjs",
+    "dev:api":"npm run start:dev -w @myriota/api",
     "dev:ingest": "npm run start:dev -w @myriota/ingest",
     "dev:worker": "npm run start:dev -w @myriota/worker",
     "dev:app": "npm run start -w @myriota/app",

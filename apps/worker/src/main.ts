@@ -13,7 +13,7 @@ function requerido(nombre: string): string {
 }
 
 const pool = new Pool({
-  host: '127.0.0.1',
+  host: process.env.DB_HOST ?? '127.0.0.1',
   port: 5432,
   user: requerido('DB_USER'),
   password: requerido('DB_PASSWORD'),
