@@ -17,3 +17,6 @@ docs/06-presentacion-arquitectura.md
 
 # Videos originales pesados (el del login optimizado vive en apps/app/public/video)
 media/
+
+# Caché de Python
+__pycache__/
