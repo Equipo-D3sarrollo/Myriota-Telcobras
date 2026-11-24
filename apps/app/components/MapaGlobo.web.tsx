@@ -88,6 +88,8 @@ export function MapaGlobo({ puntos, oscuro, enfoque }: { puntos: PuntoMapa[]; os
       try {
         const ml = await import('maplibre-gl');
         if (!vivo || !caja.current) return;
+        // MapLibre 6 carga su worker de un archivo aparte que Metro no empaqueta; lo copia el postinstall.
+        ml.setWorkerUrl('/maplibre/maplibre-gl-worker.js');
         const m = new ml.Map({
           container: caja.current,
           style: oscuro ? ESTILO.oscuro : ESTILO.claro,
