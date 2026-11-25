@@ -7,13 +7,18 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "scheme": "myriota",
+    "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "co.telcobras.myriota"
     },
     "android": {
       "package": "co.telcobras.myriota",
-      "versionCode": 1
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0F1C"
+      }
     },
     "web": {
       "bundler": "metro"
