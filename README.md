@@ -194,6 +194,8 @@ También se puede levantar cada pieza por separado, cada una en su terminal: `do
 2. En `apps/app/app.json` cambia `extra.apiBaseUrl` de `http://localhost:4000` a la IP de tu PC en la red local, por ejemplo `http://192.168.0.50:4000`. El teléfono no conoce el `localhost` del PC. **No subas ese cambio.**
 3. Escanea el código QR con Expo Go.
 
+**APK instalable** (Windows): `npm run apk`. Compila en una copia con ruta corta (`C:\sol`), toma el último commit de esta carpeta y apunta la app a la API de tu PC en la red local (o a la que indiques con `-- --api https://<dominio>`). Requisitos de una sola vez: Android SDK en `C:\Android`, JDK 17 o superior, `sdkmanager "cmake;3.31.6"` y rutas largas de Windows activadas (PowerShell como administrador: `New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`). La APK queda en `C:\sol\apps\app\android\app\build\outputs\apk\release\app-release.apk`, firmada con la clave de depuración: sirve para pruebas, no para Play Store.
+
 En el teléfono la sesión viaja como token en `SecureStore`, no en cookie. El mapa 3D solo existe en la web; en Android se muestra una lista.
 
 ### 5.3 Producción en tu PC (para probar el despliegue)
