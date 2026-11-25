@@ -18,8 +18,9 @@ import { ForceLightTheme, radius, space, useTheme } from '../../constants/theme'
 import { useAuth } from '../../context/AuthContext';
 
 const FEATURES = [
-  { icon: 'thermometer', text: 'Temperatura y humedad en un solo tablero' },
-  { icon: 'radio', text: 'Datos por satélite, casi en tiempo real' },
+  { icon: 'sun', text: 'Energía solar de cada sede en un solo tablero' },
+  // UltraLite tarda horas: no prometer tiempo real.
+  { icon: 'radio', text: 'Datos por satélite, donde no llega internet' },
   { icon: 'shield', text: 'Acceso protegido con sesión segura' },
 ] as const;
 
@@ -38,7 +39,7 @@ function Brand({ large, onHero }: { large?: boolean; onHero?: boolean }) {
         accessibilityRole="header"
         style={[s.brandName, { color: onHero ? t.onHero : t.text, fontSize: large ? 28 : 22 }]}
       >
-        Myriota
+        Solora
       </Text>
     </View>
   );

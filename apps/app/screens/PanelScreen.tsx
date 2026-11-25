@@ -400,7 +400,7 @@ function ActivityCard({ items, fecha }: { items: PanelDatos['actividad']; fecha:
   );
 }
 
-/* ───────────────────────── Consejo Myriota ───────────────────────── */
+/* ───────────────────────── Consejo Solora ───────────────────────── */
 
 function TipCard() {
   const { theme: t } = useMyriotaTheme();
@@ -409,7 +409,7 @@ function TipCard() {
   return (
     <View
       accessible
-      accessibilityLabel="Consejo Myriota, dato de prueba. Mañana estará nublado en la zona. Recomendamos reducir el consumo de equipos no esenciales."
+      accessibilityLabel="Consejo Solora, dato de prueba. Mañana estará nublado en la zona. Recomendamos reducir el consumo de equipos no esenciales."
       onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
       style={[styles.tip, { flex: 812, backgroundColor: t.tipBg }]}
     >
@@ -418,7 +418,7 @@ function TipCard() {
       </View>
       <View style={{ position: 'absolute', left: 78, top: 23, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <T size={16} weight="semibold" color={t.text}>
-          Consejo Myriota
+          Consejo Solora
         </T>
         <DemoTag />
       </View>

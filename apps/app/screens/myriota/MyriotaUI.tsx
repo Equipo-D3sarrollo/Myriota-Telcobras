@@ -363,10 +363,10 @@ export function Sidebar({
         <Art xml={ICONS.wave} width={32} height={32} />
         <View style={{ marginLeft: 10 }}>
           <T size={25} weight="bold" color={t.text} style={{ lineHeight: 30 }}>
-            myriota
+            solora
           </T>
           <T size={9} weight="semibold" color={t.muted} style={{ marginLeft: 2, marginTop: 3 }}>
-            S O L A R
+            T E L C O B R A S
           </T>
         </View>
       </View>
@@ -410,7 +410,7 @@ export function Sidebar({
         </T>
       </Tap>
       <T size={8} weight="medium" color={t.faint} style={{ marginLeft: 8, marginTop: 30 }}>
-        MYRIOTA SOLAR
+        SOLORA · TELCOBRAS
       </T>
     </View>
   );

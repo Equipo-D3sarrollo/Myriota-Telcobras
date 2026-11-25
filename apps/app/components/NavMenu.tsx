@@ -58,7 +58,7 @@ export function NavMenu({ compacto = false, onNavegar }: { compacto?: boolean; o
         <Feather name="wifi" size={26} color={t.brand} />
         {!compacto && (
           <Text accessibilityRole="header" style={[s.nombre, { color: t.text }]}>
-            myriota
+            solora
           </Text>
         )}
       </View>

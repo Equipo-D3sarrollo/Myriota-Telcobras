@@ -1,6 +1,6 @@
-# Myriota
+# Myriota (producto: Solora)
 
-Web que muestra datos ambientales (temperatura, humedad y similares) de un dispositivo IoT conectado a la red satelital de Myriota. Proyecto de TELCOBRAS S.A.S. (Cali, Colombia).
+**Solora** (nombre del producto desde el 25 de noviembre de 2026, con favicon en `apps/app/public/favicon.png`) es la web y app Android que monitorea la energía solar de escuelas y kioscos rurales con equipos que transmiten por la red satelital de Myriota. Myriota es el proveedor (red y FlexSense), no el producto: en la interfaz el nombre es Solora; «Myriota» solo nombra la red. El nombre interno del código (`@myriota/*`, base, repositorio) no cambió. Proyecto de TELCOBRAS S.A.S. (Cali, Colombia). La primera versión de este archivo hablaba de temperatura y humedad; lo que se medirá es energía (medidor e inversor por RS-485).
 
 Fuente de este archivo: `docs/DES-INF-2026-000_Aquora-a-Myriota_v1.1.pdf` (3 de noviembre de 2026). El informe es una revisión documental: no se probó ningún sistema y no se revisó código ni dispositivo de Myriota. Lo marcado `[COMPLETAR]` es un dato desconocido; no lo inventes, pregúntalo.
 

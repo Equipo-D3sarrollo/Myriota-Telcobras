@@ -1,6 +1,6 @@
-# Myriota
+# Solora
 
-Plataforma web y Android de TELCOBRAS S.A.S. que muestra los datos de dispositivos IoT conectados a la red satelital de [Myriota](https://myriota.com). El dispositivo mide, el satélite lleva el mensaje a Myriota Cloud, Myriota lo reenvía a nuestro servidor por HTTP, y el servidor lo decodifica, lo guarda como serie de tiempo y lo muestra en un tablero.
+**Solora** es la plataforma web y Android de TELCOBRAS S.A.S. que monitorea la energía solar de escuelas y kioscos rurales. Sus equipos envían los datos por la red satelital de [Myriota](https://myriota.com), el proveedor del satélite y del dispositivo FlexSense. El repositorio, los paquetes (`@myriota/*`) y la base conservan el nombre interno «myriota». El dispositivo mide, el satélite lleva el mensaje a Myriota Cloud, Myriota lo reenvía a nuestro servidor por HTTP, y el servidor lo decodifica, lo guarda como serie de tiempo y lo muestra en un tablero.
 
 Este documento explica cómo instalar, correr, probar y desplegar el proyecto en cualquier máquina. El contexto del proyecto, la auditoría y los pendientes están en el informe `docs/DES-INF-2026-000_Auditoria-y-contexto_v1.0.pdf`.
 
