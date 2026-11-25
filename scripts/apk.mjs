@@ -52,16 +52,27 @@ if (execSync('git status --porcelain', { cwd: RAIZ }).toString().trim()) {
 if (!existsSync(COPIA)) correr(`git clone "${RAIZ}" ${COPIA}`, RAIZ);
 else correr('git pull --ff-only');
 
-// 2. Dependencias solo si cambió el lockfile desde la última APK.
-const huella = createHash('sha256').update(readFileSync(join(COPIA, 'package-lock.json'))).digest('hex');
-const marca = join(COPIA, 'node_modules', '.apk-lock');
-if (!existsSync(marca) || readFileSync(marca, 'utf8') !== huella) {
+// Huella de archivos: si no cambió desde la última APK, se salta el paso (y se conserva la caché de Gradle).
+const huellaDe = (...rutas) => createHash('sha256').update(rutas.map((r) => readFileSync(join(COPIA, r))).join('\0')).digest('hex');
+const cambio = (nombre, huella) => {
+  const marca = join(COPIA, 'node_modules', `.apk-${nombre}`);
+  const distinto = !existsSync(marca) || readFileSync(marca, 'utf8') !== huella;
+  return { distinto, guardar: () => writeFileSync(marca, huella) };
+};
+
+// 2. Dependencias solo si cambió el lockfile.
+const deps = cambio('lock', huellaDe('package-lock.json'));
+if (deps.distinto) {
   correr('npm ci --no-audit --no-fund');
-  writeFileSync(marca, huella);
+  deps.guardar();
 }
 
-// 3. Proyecto nativo (rápido si nada cambió; Gradle conserva su caché).
-correr('npx expo prebuild -p android --no-install', APP);
+// 3. Proyecto nativo solo si cambió app.json, una dependencia o no existe: prebuild borra android/ y su caché.
+const nativo = cambio('nativo', huellaDe('package-lock.json', 'apps/app/app.json', 'apps/app/package.json'));
+if (nativo.distinto || !existsSync(ANDROID)) {
+  correr('npx expo prebuild -p android --no-install', APP);
+  nativo.guardar();
+}
 writeFileSync(join(ANDROID, 'local.properties'), `sdk.dir=${SDK}\ncmake.dir=${CMAKE}\n`);
 
 // 4. HTTP sin cifrar solo si la API es http:// (pruebas en la red local). Con https:// no se toca.
@@ -75,7 +86,7 @@ if (API.startsWith('http://')) {
 
 // 5. Compilar.
 console.log(`Compilando APK con la API en ${API}...`);
-correr('gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a', ANDROID, {
+correr('.\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a', ANDROID, {
   EXPO_PUBLIC_API_BASE_URL: API,
   NODE_ENV: 'production',
 });
