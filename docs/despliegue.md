@@ -25,6 +25,10 @@ El dueño de la base (`DB_USER`) solo lo usa `migrar`. Cada servicio entra con s
 
 Cada contenedor recibe solo sus variables, no el `.env` completo. Para cambiar una clave: editarla en `.env` y repetir el `up`; `migrar` la actualiza. En desarrollo (`npm run dev`) todo sigue con el usuario dueño.
 
+## Publicar por IP, sin dominio (temporal)
+
+En `.env`: `DOMINIO=<ip>`, `TLS_INTERNO="tls internal"` y `CORS_ORIGINS=https://<ip>`. El navegador avisará por el certificado propio, la APK no lo acepta y el Destination de Myriota no debe apuntar así (S-03). Pasos completos del servidor asignado: [empalme.md](empalme.md), sección 3.1.
+
 ## Requisitos previos
 
 1. Un nombre de dominio (por ejemplo `myriota.telcobras.com`) con un registro DNS tipo A que apunte a la IP pública del servidor. Sin dominio no hay certificado HTTPS válido. Responsable del DNS: [COMPLETAR].

@@ -1,7 +1,14 @@
 # Único punto de entrada público (puertos 80 y 443). Caddy saca y renueva el certificado HTTPS
 # solo (Let's Encrypt) cuando DOMINIO es un nombre real que apunta a este servidor (S-03).
 # Con DOMINIO=localhost usa un certificado local, útil para probar en el PC.
+# Sin dominio (publicar por IP): DOMINIO=<ip> y TLS_INTERNO="tls internal". El certificado es propio:
+# el navegador avisa y Myriota no debe usarse así (S-03). default_sni: quien entra por IP no manda SNI.
+{
+	default_sni {$DOMINIO:localhost}
+}
+
 {$DOMINIO:localhost} {
+	{$TLS_INTERNO}
 	encode zstd gzip
 
 	header {

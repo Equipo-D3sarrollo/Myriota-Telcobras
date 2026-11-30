@@ -31,6 +31,7 @@ services:
     restart: unless-stopped
     environment:
       DOMINIO: ${DOMINIO:-localhost}
+      TLS_INTERNO: ${TLS_INTERNO:-}
     ports:
       - "80:80"
       - "443:443"
