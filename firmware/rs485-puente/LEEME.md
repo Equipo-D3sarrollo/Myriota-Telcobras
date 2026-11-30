@@ -4,6 +4,8 @@ App para el FlexSense que recibe tramas hex por RS-485 desde el conversor USR-TC
 
 Fuente: Flex SDK 2.6 (https://github.com/Myriota/Flex-SDK), ejemplos `rs485_rs232` y `message`. Compilado y cargado en el FlexSense `00fabf525b` (noviembre de 2026): recibió una trama por RS-485 y respondió `OK 0`. Falta confirmar que esa trama llegó a Myriota Cloud.
 
+Descarga de binarios, restauración y configuración para energía: [../LEEME.md](../LEEME.md).
+
 ## 0. Antes de tocar el equipo: respaldo del tracker
 
 Descarga el binario de fábrica en Device Manager → «Download Binaries» → tracker (4 mensajes/día). Guárdalo. Sirve para dejar el equipo como estaba.
@@ -31,6 +33,8 @@ python .\scripts\updater.py -m .\build\user_application.with_network_info.bin
 ```
 
 La primera línea (imagen del sistema) va solo si la versión del equipo no coincide con la del SDK. Si se carga la imagen, hay que cargar después la aplicación.
+
+Notas: si la compilación falla con «Failed to merge the network info», los scripts del SDK quedaron con finales de línea CRLF (`git config core.autocrlf false` en el SDK y restaurar los archivos). Si `updater.py` se queda en «Please connect/reconnect», indicar el puerto (`-p COM4` en el PC de la prueba) y encender el equipo con su botón.
 
 ## 3. Conversor
 

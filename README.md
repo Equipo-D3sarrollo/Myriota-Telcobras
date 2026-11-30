@@ -4,7 +4,8 @@
 
 Este documento explica cómo instalar, correr, probar y desplegar el proyecto en cualquier máquina. El contexto del proyecto, la auditoría y los pendientes están en el informe `docs/DES-INF-2026-000_Auditoria-y-contexto_v1.0.pdf`.
 
-- **Estado (24 de noviembre de 2026):** piloto funcional en desarrollo. Recibe mensajes reales de un FlexSense (`00fabf525b`) por la red UltraLite. Falta el servidor público.
+- **Estado (30 de noviembre de 2026):** funciona completo en desarrollo y **no está desplegado**. Probado con mensajes reales de un FlexSense (`00fabf525b`) por la red UltraLite. Hay servidor asignado, sin dominio.
+- **¿Recibes el proyecto?** Empieza por [`docs/empalme.md`](docs/empalme.md): pendientes en orden, accesos y trampas conocidas.
 - **Dispositivo de prueba:** Myriota FlexSense con firmware de fábrica «tracker», 4 mensajes al día, demora real de 1 a 5 horas.
 - **Responsable:** Desarrollo de Software, Telcobras.
 
@@ -275,7 +276,8 @@ Un solo `.env` en la raíz lo leen todos los servicios en desarrollo. En producc
 | `MYRIOTA_API_TOKEN` | Para pasadas y Destination | api, scripts | Token de larga duración de Device Manager (se muestra una sola vez) |
 | `MYRIOTA_DESTINATION_ID`, `MYRIOTA_MODULE_ID` | Para el script de Destination | scripts | IDs del Destination y del módulo |
 | `SITE_LATITUDE`, `SITE_LONGITUDE` | Para pasadas | api | Sitio cuyas ventanas de satélite se muestran |
-| `DOMINIO` | En producción | proxy | Dominio público; con `localhost` usa un certificado local |
+| `DOMINIO` | En producción | proxy | Dominio público o IP del servidor; con `localhost` usa un certificado local |
+| `TLS_INTERNO` | Solo sin dominio | proxy | `"tls internal"` para publicar por IP con certificado propio; con dominio, vacío |
 | `LOGIN_RATE_LIMIT_MAX`, `RATE_LIMIT_MAX` y sus `_WINDOW_MS` | No | api | Límites de peticiones (por defecto 10/min en login y 300/min en el resto) |
 
 ---
@@ -401,7 +403,7 @@ El rol lo fija siempre el servidor; nunca viene del cliente. El alcance se aplic
 
 ## 13. Seguridad
 
-Los requisitos S-01 a S-14 están en `CLAUDE.md`. Resumen de lo implementado:
+Los requisitos S-01 a S-14 y su estado están en `CLAUDE.md`. Resumen de lo implementado:
 
 - **Sesión:** JWT HS256 con algoritmo fijo, 8 h. En la web va en una cookie `httpOnly`, `SameSite=Strict` y `Secure` en producción; nunca en `localStorage`.
 - **Contraseñas:** Argon2id con pepper versionado; límite de 10 intentos de login por minuto. El login no revela si un correo existe.
@@ -477,6 +479,8 @@ Para recibir mensajes reales en tu PC hace falta una URL pública que llegue a `
 
 ## 17. Firmware
 
+Qué descargar de Device Manager, cómo volver a fábrica y cómo configurar el equipo para energía: [`firmware/LEEME.md`](firmware/LEEME.md).
+
 `firmware/rs485-puente/` es una app de **laboratorio** para el FlexSense: recibe tramas hexadecimales por RS-485 (conversor USR-TCP232-304) y las encola para el satélite. Compilar, cargar, restaurar el firmware de fábrica y conectar el conversor: [`firmware/rs485-puente/LEEME.md`](firmware/rs485-puente/LEEME.md). No es para campo: escucha cada 15 s y gasta batería.
 
 ---
@@ -508,6 +512,7 @@ Para recibir mensajes reales en tu PC hace falta una URL pública que llegue a `
 - **Expo:** antes de escribir código Expo, lee la documentación de la versión del proyecto (SDK 58) en https://docs.expo.dev. La API cambia entre versiones.
 - **Interfaz:** colores solo desde `constants/theme.ts`; objetivos táctiles de al menos 48 px; textos accesibles (`accessibilityLabel`, `aria-checked`, `aria-selected`).
 - **Datos:** nunca mostrar un valor sin su hora y su frescura. Nunca inventar un dato: lo desconocido se marca `[COMPLETAR]` en la documentación.
+- **Bitácora:** cada jornada con cambios se anota en `docs/bitacora.md` (qué se hizo, commits y estado), sin contraseñas, claves ni direcciones IP del servidor.
 - **Dependencias:** versiones fijas en Docker (nunca `latest`). No editar `package-lock.json` a mano.
 
 ---
@@ -516,6 +521,10 @@ Para recibir mensajes reales en tu PC hace falta una URL pública que llegue a `
 
 | Documento | Contenido |
 |---|---|
+| `firmware/LEEME.md` | Firmware de fábrica, compilación y configuración para energía |
+| `docs/empalme.md` | Empalme: estado, pendientes paso a paso, accesos y personas |
+| `docs/00-contexto-inicial.md` | Análisis de Aquora y datos iniciales (histórico) |
+| `docs/bitacora.md` | Estado actual y registro del trabajo por fecha. Empieza por aquí |
 | `CLAUDE.md` | Contexto completo, requisitos de seguridad S-01 a S-14, decisiones y pendientes |
 | `docs/01-myriota.md` | Qué es Myriota y cómo funciona su red |
 | `docs/02-reutilizacion.md` | Qué se tomó de Aquora y qué no |
