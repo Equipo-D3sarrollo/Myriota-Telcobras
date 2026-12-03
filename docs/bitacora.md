@@ -23,6 +23,12 @@ Detalle técnico: [README](../README.md) y [informe de auditoría](DES-INF-2026-
 
 ## Registro
 
+### 03/12/2026
+- Recibido el mapa de registros Modbus V1.6 del inversor inti CEIBA. No trae energía acumulada (kWh), solo potencias.
+- Nuevo firmware `firmware/inversor-ceiba`: lee el CEIBA por Modbus RTU y manda 4 mensajes de 20 B al día (energía FV estimada, potencias, batería, salida, SOC, estado y alarmas). Compila con el compilador ARM del SDK y se probó en el PC contra un inversor simulado; falta la prueba con el inversor real.
+- Decodificador `packages/contracts/src/inversor.ts`, tabla `lecturas_inversor` y permisos. 48 pruebas.
+- Pendiente de confirmar en campo: velocidad del RS-485, dirección Modbus del inversor, numeración de registros y conector RS-485 del CEIBA.
+
 ### 30/11/2026
 - Empalme del proyecto: nuevo `docs/empalme.md`, `CLAUDE.md` reescrito (el anterior queda en `docs/00-contexto-inicial.md`).
 - Corregido el HTTPS al publicar por IP sin dominio (`TLS_INTERNO`).

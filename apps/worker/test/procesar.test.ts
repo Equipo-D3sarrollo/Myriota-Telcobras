@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { crc8 } from '@myriota/contracts';
 import { procesarCuerpo } from '../src/procesar';
 
 const HEX_OK = '0735eee16a847f0402531f63d2ba09cccccccccc';
@@ -34,4 +35,28 @@ test('cuerpo que no es de Myriota: CUERPO_INVALIDO', () => {
     assert.equal(lecturas.length, 0);
     assert.equal(rechazos[0].motivo, 'CUERPO_INVALIDO');
   }
+});
+
+test('mensaje del firmware del inversor: va a lecturasInversor, no al tracker', () => {
+  const HEX_INVERSOR = 'e1000406126b2c0100b0040e01080278569900c5';
+  const { lecturas, lecturasInversor, rechazos } = procesarCuerpo(
+    cuerpo([HEX_INVERSOR, HEX_OK]),
+    new Date('2026-12-05T00:00:00Z'),
+  );
+  assert.equal(rechazos.length, 0);
+  assert.equal(lecturas.length, 1);
+  assert.equal(lecturasInversor.length, 1);
+  assert.equal(lecturasInversor[0].energiaFvWh, 300);
+  assert.equal(lecturasInversor[0].potenciaFvW, 1200);
+  assert.equal(lecturasInversor[0].valorHex, HEX_INVERSOR);
+});
+
+test('mensaje del inversor con un valor imposible: dead letter con motivo', () => {
+  // SOC 101 % con CRC recalculado.
+  const b = Buffer.from('e1000406126b2c0100b0040e01080278569900c5', 'hex');
+  b[16] = 101;
+  b[19] = crc8(b.subarray(0, 19));
+  const { lecturasInversor, rechazos } = procesarCuerpo(cuerpo([b.toString('hex')]), new Date('2026-12-05T00:00:00Z'));
+  assert.equal(lecturasInversor.length, 0);
+  assert.equal(rechazos[0].motivo, 'FUERA_DE_RANGO');
 });
