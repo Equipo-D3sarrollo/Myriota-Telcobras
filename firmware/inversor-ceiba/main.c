@@ -21,13 +21,14 @@
 #include "myriota/modbus.h"
 
 // ---------------------------------------------------------------------------------------------
-// Configuración. Lo marcado [COMPLETAR] no está en el mapa: confirmarlo en campo con
-// prueba-campo/leer_modbus.py antes de compilar (ver LEEME.md, paso 1).
+// Configuración. Dirección, velocidad y RTU son los de fábrica según el manual del CEIBA (menú 44:
+// «1 - 96 rTU»). Lo marcado [COMPLETAR] no está en el manual ni en el mapa: confirmarlo en campo con
+// leer_modbus.py antes de compilar (ver LEEME.md, paso 1).
 // ---------------------------------------------------------------------------------------------
 #define APPLICATION_NAME "Telcobras inversor CEIBA v1"
 
-#define MODBUS_ESCLAVO 1                       // [COMPLETAR] dirección del inversor
-#define MODBUS_BAUDIOS 9600                    // [COMPLETAR] velocidad del puerto RS-485 del inversor
+#define MODBUS_ESCLAVO 1                       // menú 44 del inversor (0-32; fábrica 1)
+#define MODBUS_BAUDIOS 9600                    // menú 44 del inversor (fábrica 96 = 9600)
 #define MODBUS_PARIDAD FLEX_SERIAL_PARITY_NONE  // [COMPLETAR] se supone 8N1 (8 datos, sin paridad, 1 parada)
 #define MODBUS_TIMEOUT_MS 1000
 #define MODBUS_REINTENTOS 3
