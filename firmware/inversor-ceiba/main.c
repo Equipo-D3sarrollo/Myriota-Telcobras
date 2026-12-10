@@ -2,8 +2,11 @@
 // Basado en examples/modbus del Flex SDK 2.6.1 (Myriota, BSD-3-Clause-Attribution).
 //
 // Qué hace:
-//   - Cada MUESTREO_S lee PV1 y PV2 (voltaje y corriente) y suma la energía FV generada.
+//   - Cada MUESTREO_S (15 min) hace UNA lectura de PV1 y PV2 (voltaje y corriente) y suma la energía FV generada.
 //     El mapa de registros V1.6 no trae energía acumulada (kWh): por eso se estima aquí.
+//     Entre lecturas el RS-485 queda apagado (FLEX_SerialDeinit) y el equipo duerme.
+//   - Al armar el mensaje lee además estado, salida y batería (3 solicitudes más) y lo empaqueta todo en
+//     UN solo paquete de 20 B.
 //   - El primer mensaje sale PRIMER_MENSAJE_S después de arrancar (útil en la prueba de campo) y luego
 //     MENSAJES_POR_DIA veces al día. Formato de 20 bytes en mensaje.h.
 //   - No escribe nada en el inversor: solo usa la función 04 (leer input registers).
@@ -37,9 +40,15 @@
 // 0: se manda 20001 tal cual (0x4E21). 1: se manda 20000. [COMPLETAR] según la prueba con el PC.
 #define REG_DESPLAZAMIENTO 0
 
-#define MUESTREO_S 300            // cada 5 min se mide la potencia FV para sumar energía
+// Recomendación de Myriota (10/12/2026): una solicitud Modbus por período de lectura, nada de sondeo
+// continuo, y como máximo ~15 paquetes de 20 B o 1000 B al día.
+#define MUESTREO_S 900            // cada 15 min se mide la potencia FV para sumar energía (96 lecturas/día)
 #define PRIMER_MENSAJE_S 900      // primer mensaje 15 min después de arrancar
-#define MENSAJES_POR_DIA 4        // más mensajes tienen costo en Myriota
+#define MENSAJES_POR_DIA 4        // 4 x 20 B = 80 B/día; más mensajes tienen costo en Myriota
+
+_Static_assert(MENSAJES_POR_DIA <= 15, "Myriota recomienda máximo 15 paquetes de 20 B al día");
+_Static_assert(MENSAJES_POR_DIA * MENSAJE_BYTES <= 1000, "Myriota recomienda máximo 1000 B al día");
+_Static_assert(MUESTREO_S >= 300, "no leer el inversor más de cada 5 min: gasta batería");
 
 // Registros del mapa V1.6 (número del mapa, antes del desplazamiento).
 #define REG_ESTADO_INICIO 1       // 1 modo de alimentación, 2 estado batería, 3 a 7 alarmas

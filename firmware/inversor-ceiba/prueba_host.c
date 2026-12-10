@@ -1,5 +1,5 @@
 // Prueba en el PC (sin FlexSense): compila main.c con el SDK simulado y un inversor de mentira,
-// corre 15 minutos de ciclos e imprime el mensaje en hex. Ese hex es el que usan las pruebas de
+// corre 45 minutos de ciclos (cada 15 min) e imprime el mensaje en hex. Ese hex es el que usan las pruebas de
 // packages/contracts (inversor.test.ts), así firmware y decodificador no se separan.
 //
 //   gcc -std=gnu99 -Wall -Wextra -I<Flex-SDK>/subprojects/libflex/include
@@ -69,7 +69,7 @@ int MYRIOTA_ModbusReadInputRegisters(const MYRIOTA_ModbusHandle handle, const MY
 
 int main(void) {
   FLEX_AppInit();
-  // Ciclos a t = 0, 300, 600 y 900 s: el cuarto arma el primer mensaje (PRIMER_MENSAJE_S = 900).
+  // Ciclos a t = 0, 900, 1800 y 2700 s: el de 900 arma el primer mensaje (PRIMER_MENSAJE_S = 900).
   for (int i = 0; i < 4; i++) {
     reloj = Ciclo();
   }

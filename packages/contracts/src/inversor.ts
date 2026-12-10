@@ -57,7 +57,7 @@ export interface LecturaInversor {
   horaDispositivo: Date;
   /**
    * Energía FV acumulada en Wh desde que arrancó el firmware, módulo 2^24. Estimada: el firmware suma
-   * V×I de PV1 y PV2 cada 5 min, porque el inversor no da energía acumulada.
+   * V×I de PV1 y PV2 cada 15 min, porque el inversor no da energía acumulada.
    */
   energiaFvWh: number;
   /** true en el primer mensaje tras arrancar: el contador de energía volvió a 0. */

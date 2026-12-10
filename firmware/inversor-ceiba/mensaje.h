@@ -5,7 +5,7 @@
 //  0     tipo                      u8    0xE1 = inversor CEIBA v1 (el tracker de fábrica no tiene este byte)
 //  1     secuencia                 u8    sube 1 por mensaje
 //  2-5   hora                      u32   epoch UTC del equipo al armar el mensaje
-//  6-8   energía FV acumulada      u24   Wh, estimada (suma de V×I de PV1 y PV2 cada MUESTREO_S);
+//  6-8   energía FV acumulada      u24   Wh, estimada (suma de V×I de PV1 y PV2 cada MUESTREO_S, 15 min);
 //                                        vuelve a 0 al pasar 16 777 215 y al reiniciar el equipo
 //  9-10  potencia FV               u16   W  = PV1 V×I + PV2 V×I                    (0xFFFF = sin dato)
 //  11-12 potencia de carga         u16   W  = V salida × I salida × FP salida       (0xFFFF = sin dato)

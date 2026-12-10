@@ -1,4 +1,6 @@
-# Puente RS-485 → satélite (prueba de laboratorio)
+# Puente RS-485 → satélite (prueba de laboratorio) — RETIRADO
+
+> **No cargar este firmware para medir energía.** El inversor es esclavo Modbus y no manda nada solo; este código espera tramas y escucha cada 15 s, lo que agota la batería (observación de Myriota, 10/12/2026). Se reemplaza por [`inversor-ceiba`](../inversor-ceiba/LEEME.md). Queda solo como registro de la prueba de noviembre.
 
 App para el FlexSense que recibe tramas hex por RS-485 desde el conversor USR-TCP232-304 y las encola para el satélite. Solo para laboratorio: escucha cada 15 s y gasta batería.
 

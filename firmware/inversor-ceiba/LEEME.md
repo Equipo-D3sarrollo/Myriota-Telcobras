@@ -6,6 +6,8 @@ Lee el inversor CEIBA por **Modbus RTU / RS-485** y manda por satélite Myriota,
 - Potencia FV y potencia de carga (W), voltaje de batería, voltaje de salida AC y SOC.
 - Modo de alimentación, estado de la batería y un resumen de alarmas.
 
+Sigue la recomendación de Myriota (10/12/2026): basado en `examples/modbus` del SDK, una solicitud por período de lectura, el RS-485 apagado entre lecturas y todas las respuestas en un solo paquete de 20 B.
+
 Reemplaza al firmware de prueba [`rs485-puente`](../rs485-puente/LEEME.md), que no le pregunta nada al inversor. Solo lee (función 04): no escribe nada en el inversor.
 
 | Archivo | Qué es |
@@ -17,7 +19,7 @@ Reemplaza al firmware de prueba [`rs485-puente`](../rs485-puente/LEEME.md), que 
 
 ## Lo que hay que saber antes
 
-1. **El CEIBA no da energía acumulada (kWh).** El mapa de registros V1.6 solo trae potencias. El firmware mide V×I de PV1 y PV2 cada 5 minutos y suma la energía. Es una **estimación**: sirve para ver cuánto genera cada día, no es un medidor certificado. Si el FlexSense se reinicia, el contador vuelve a 0 y el mensaje lo avisa.
+1. **El CEIBA no da energía acumulada (kWh).** El mapa de registros V1.6 solo trae potencias. El firmware mide V×I de PV1 y PV2 cada 15 minutos y suma la energía. Es una **estimación**: sirve para ver cuánto genera cada día, no es un medidor certificado. Si el FlexSense se reinicia, el contador vuelve a 0 y el mensaje lo avisa.
 2. **Configuración del puerto RS-485 del inversor.** Se ve en el panel del CEIBA, **menú 44** «485». De fábrica muestra `1 - 96 rTU`: dirección **1**, **9600** baudios, modo **RTU**. El firmware viene con eso. Si en el panel sale otra cosa, cambiar `MODBUS_ESCLAVO` o `MODBUS_BAUDIOS` en `main.c` (o dejar el panel en `1 - 96 rTU`). El modo tiene que ser **RTU**, no ASCII.
 3. **Dos datos que ni el manual ni el mapa dicen**, marcados `[COMPLETAR]` en `main.c` y que se confirman en el paso 1:
 
@@ -130,7 +132,7 @@ python .\scripts\updater.py -m .\build\user_application.with_network_info.bin -p
    ```
    python -m serial.tools.miniterm COM4 115200
    ```
-   Al arrancar debe decir `Telcobras inversor CEIBA v1: esclavo 1, 9600 baudios, desplazamiento 0`. Cada 5 minutos aparece una línea `Muestra: PV1 … W, energia … Wh`. Si sale `Modbus: registro … fallo`, revisar cableado y los datos del paso 1. Salir con `Ctrl+]`.
+   Al arrancar debe decir `Telcobras inversor CEIBA v1: esclavo 1, 9600 baudios, desplazamiento 0`. Cada 15 minutos aparece una línea `Muestra: PV1 … W, energia … Wh`. Si sale `Modbus: registro … fallo`, revisar cableado y los datos del paso 1. Salir con `Ctrl+]`.
 2. A los **15 minutos** de arrancar encola el primer mensaje e imprime su hex y los valores (`Mensaje 0 encolado …`). Comparar con la pantalla del inversor.
 3. Dejar el FlexSense **a cielo abierto**. El mensaje llega a Myriota en 1 a 5 horas y a Solora por el Destination. En la base queda en la tabla `lecturas_inversor`.
 
@@ -138,9 +140,9 @@ python .\scripts\updater.py -m .\build\user_application.with_network_info.bin -p
 
 | `#define` | Valor | Para qué |
 |---|---|---|
-| `MUESTREO_S` | 300 | Cada cuánto se mide la potencia FV para sumar energía. Más seguido = energía más exacta y más consumo de batería |
+| `MUESTREO_S` | 900 | Cada cuánto se mide la potencia FV para sumar energía. Más seguido = energía más exacta y más consumo de batería. El firmware no deja bajarlo de 300 |
 | `PRIMER_MENSAJE_S` | 900 | Primer mensaje a los 15 min de arrancar, para la prueba |
-| `MENSAJES_POR_DIA` | 4 | Más mensajes tienen costo en Myriota |
+| `MENSAJES_POR_DIA` | 4 | 80 B/día. Myriota recomienda máximo 15 paquetes o 1000 B al día; el firmware no compila si se pasa |
 
 Si se cambia el formato del mensaje (`mensaje.h`), hay que cambiar el decodificador (`packages/contracts/src/inversor.ts`) y usar otro byte de tipo.
 

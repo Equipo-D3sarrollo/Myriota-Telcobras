@@ -6,6 +6,8 @@ Equipo: Myriota FlexSense `00fabf525b` (red UltraLite).
 
 **3 de diciembre de 2026:** está listo el firmware [`inversor-ceiba`](inversor-ceiba/LEEME.md), que lee el inversor CEIBA por Modbus y manda energía, potencias, batería y alarmas. Falta probarlo con el inversor real (prueba de campo del 4/12).
 
+**10 de diciembre de 2026:** Myriota revisó `rs485-puente` y recomendó no usarlo (el inversor es esclavo Modbus; sondear cada 15 s agota la batería). Queda retirado. `inversor-ceiba` ya sigue sus recomendaciones; se bajó la lectura a una cada 15 min.
+
 ## 1. Descargar el firmware de fábrica
 
 Sitio: **Device Manager** de Myriota (portal web, con la cuenta de la empresa) → **Download Binaries** → tabla **«Myriota FlexSense»**. La otra tabla, «UltraLite Developer Tool Kit», es para otra placa: **no usarla**.

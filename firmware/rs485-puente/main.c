@@ -1,3 +1,4 @@
+// RETIRADO (10/12/2026): no usar en campo. Reemplazado por firmware/inversor-ceiba (ver su LEEME.md).
 // Puente RS-485 -> satélite para la prueba de laboratorio con el conversor USR-TCP232-304.
 // Basado en examples/rs485_rs232 y examples/message del Flex SDK 2.6 (Myriota, BSD-3-Clause-Attribution).
 //
