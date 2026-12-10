@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { decodificarTracker, type LecturaTracker } from '@myriota/contracts';
+import {
+  decodificarInversor,
+  decodificarTracker,
+  esMensajeInversor,
+  type LecturaInversor,
+  type LecturaTracker,
+} from '@myriota/contracts';
 
 const cuerpoSchema = z.object({ Data: z.string() });
 const datosSchema = z.object({
@@ -7,6 +13,10 @@ const datosSchema = z.object({
 });
 
 export interface LecturaGuardable extends LecturaTracker {
+  terminalId: string;
+  valorHex: string;
+}
+export interface LecturaInversorGuardable extends LecturaInversor {
   terminalId: string;
   valorHex: string;
 }
@@ -20,10 +30,11 @@ export interface Rechazo {
 /** Interpreta el cuerpo crudo de un POST de Myriota. No toca la base. */
 export function procesarCuerpo(cuerpo: string, ahora = new Date()) {
   const lecturas: LecturaGuardable[] = [];
+  const lecturasInversor: LecturaInversorGuardable[] = [];
   const rechazos: Rechazo[] = [];
   const cuerpoInvalido = (detalle: string) => {
     rechazos.push({ terminalId: null, valorHex: null, motivo: 'CUERPO_INVALIDO', detalle });
-    return { lecturas, rechazos };
+    return { lecturas, lecturasInversor, rechazos };
   };
 
   let paquetes: z.infer<typeof datosSchema>['Packets'];
@@ -35,9 +46,16 @@ export function procesarCuerpo(cuerpo: string, ahora = new Date()) {
   }
 
   for (const p of paquetes) {
-    const r = decodificarTracker(p.Value, { ahora });
-    if (r.ok) lecturas.push({ ...r.lectura, terminalId: p.TerminalId, valorHex: p.Value.toLowerCase() });
-    else rechazos.push({ terminalId: p.TerminalId, valorHex: p.Value, motivo: r.motivo, detalle: r.detalle });
+    const valorHex = p.Value.toLowerCase();
+    // El firmware del inversor (firmware/inversor-ceiba) marca sus mensajes con tipo 0xE1 y CRC-8.
+    const r = esMensajeInversor(p.Value) ? decodificarInversor(p.Value, { ahora }) : decodificarTracker(p.Value, { ahora });
+    if (!r.ok) {
+      rechazos.push({ terminalId: p.TerminalId, valorHex: p.Value, motivo: r.motivo, detalle: r.detalle });
+    } else if ('energiaFvWh' in r.lectura) {
+      lecturasInversor.push({ ...r.lectura, terminalId: p.TerminalId, valorHex });
+    } else {
+      lecturas.push({ ...r.lectura, terminalId: p.TerminalId, valorHex });
+    }
   }
-  return { lecturas, rechazos };
+  return { lecturas, lecturasInversor, rechazos };
 }

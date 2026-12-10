@@ -22,10 +22,10 @@ GRANT USAGE ON SEQUENCE bandeja_entrada_id_seq TO myriota_ingest;
 
 -- Worker: toma pendientes de la bandeja (FOR UPDATE pide UPDATE) y escribe lecturas o dead letter.
 GRANT SELECT, UPDATE ON bandeja_entrada TO myriota_worker;
-GRANT INSERT ON lecturas, dead_letter TO myriota_worker;
+GRANT INSERT ON lecturas, lecturas_inversor, dead_letter TO myriota_worker;
 GRANT USAGE ON SEQUENCE dead_letter_id_seq TO myriota_worker;
 
 -- API: usuarios y tickets (lectura y escritura, sin borrar) y lecturas solo de lectura.
 GRANT SELECT, INSERT, UPDATE ON usuarios, tickets, ticket_mensajes TO myriota_api;
-GRANT SELECT ON lecturas TO myriota_api;
+GRANT SELECT ON lecturas, lecturas_inversor TO myriota_api;
 GRANT USAGE ON SEQUENCE tickets_id_seq, ticket_mensajes_id_seq TO myriota_api;

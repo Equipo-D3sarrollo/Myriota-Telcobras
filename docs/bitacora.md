@@ -23,6 +23,16 @@ Detalle técnico: [README](../README.md) y [informe de auditoría](DES-INF-2026-
 
 ## Registro
 
+### 10/12/2026
+- Myriota revisó `firmware/rs485-puente`: el inversor es esclavo Modbus (hay que pedirle los datos) y sondear cada 15 s agota la batería. Se marca como retirado.
+- `firmware/inversor-ceiba` ya seguía sus recomendaciones (basado en `examples/modbus`, un solo paquete de 20 B, 4 al día = 80 B/día). Se bajó la lectura de cada 5 a cada 15 min y el firmware no compila si se pasa de 15 paquetes o 1000 B al día.
+
+### 03/12/2026
+- Recibido el mapa de registros Modbus V1.6 del inversor inti CEIBA. No trae energía acumulada (kWh), solo potencias.
+- Nuevo firmware `firmware/inversor-ceiba`: lee el CEIBA por Modbus RTU y manda 4 mensajes de 20 B al día (energía FV estimada, potencias, batería, salida, SOC, estado y alarmas). Compila con el compilador ARM del SDK y se probó en el PC contra un inversor simulado; falta la prueba con el inversor real.
+- Decodificador `packages/contracts/src/inversor.ts`, tabla `lecturas_inversor` y permisos. 48 pruebas.
+- Del manual del CEIBA: puerto RS485 en RJ45 (pin 1 A, pin 2 B, pines 7-8 GND) y menú 44 con dirección 1, 9600 baudios y RTU de fábrica. Pendiente de confirmar en campo: paridad y numeración de registros (20001 o 20000).
+
 ### 30/11/2026
 - Empalme del proyecto: nuevo `docs/empalme.md`, `CLAUDE.md` reescrito (el anterior queda en `docs/00-contexto-inicial.md`).
 - Corregido el HTTPS al publicar por IP sin dominio (`TLS_INTERNO`).

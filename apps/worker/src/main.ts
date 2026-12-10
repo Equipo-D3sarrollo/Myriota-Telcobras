@@ -1,6 +1,6 @@
 import { config } from 'dotenv';
 import { resolve } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { Pool } from 'pg';
 import { procesarCuerpo } from './procesar';
 
@@ -31,7 +31,7 @@ async function procesarPendientes(): Promise<number> {
        ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED`,
     );
     for (const fila of rows) {
-      const { lecturas, rechazos } = procesarCuerpo(fila.cuerpo);
+      const { lecturas, lecturasInversor, rechazos } = procesarCuerpo(fila.cuerpo);
       for (const l of lecturas) {
         await c.query(
           `INSERT INTO lecturas (terminal_id, hora_dispositivo, valor_hex, secuencia, temperatura_c,
@@ -39,6 +39,23 @@ async function procesarPendientes(): Promise<number> {
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING`,
           [l.terminalId, l.horaDispositivo, l.valorHex, l.secuencia, l.temperaturaC,
            l.bateriaMv, l.latitud, l.longitud, fila.id],
+        );
+      }
+      for (const l of lecturasInversor) {
+        const a = l.alarmas;
+        await c.query(
+          `INSERT INTO lecturas_inversor (terminal_id, hora_dispositivo, valor_hex, secuencia, energia_fv_wh,
+             contador_reiniciado, muestras_perdidas, potencia_fv_w, potencia_carga_w, voltaje_bateria_v,
+             voltaje_salida_v, soc_pct, modo_alimentacion, estado_bateria, alarma_falla_inversor,
+             alarma_sobretemperatura, alarma_sobrecarga, alarma_corto_salida, alarma_bateria_baja,
+             alarma_falla_fv, alarma_otra, bandeja_id)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+           ON CONFLICT DO NOTHING`,
+          [l.terminalId, l.horaDispositivo, l.valorHex, l.secuencia, l.energiaFvWh, l.contadorReiniciado,
+           l.muestrasPerdidas, l.potenciaFvW, l.potenciaCargaW, l.voltajeBateriaV, l.voltajeSalidaV, l.socPct,
+           l.modoAlimentacion, l.estadoBateria, a?.fallaInversor ?? null, a?.sobretemperatura ?? null,
+           a?.sobrecarga ?? null, a?.cortoSalida ?? null, a?.bateriaBaja ?? null, a?.fallaFv ?? null,
+           a?.otra ?? null, fila.id],
         );
       }
       for (const r of rechazos) {
@@ -64,7 +81,10 @@ async function procesarPendientes(): Promise<number> {
 async function main() {
   // En producción las tablas las crea el contenedor "migrar" y este usuario no tiene permiso de DDL (S-10).
   if (process.env.DB_MIGRAR !== 'no') {
-    await pool.query(readFileSync(resolve(__dirname, '..', 'db', '001_lecturas.sql'), 'utf8'));
+    const dir = resolve(__dirname, '..', 'db');
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.sql')).sort()) {
+      await pool.query(readFileSync(resolve(dir, f), 'utf8'));
+    }
   }
   console.log('worker listo');
   // shortcut: sondeo cada 5 s en lugar de pg-boss (ADR 002), basta con 4 mensajes/día; cambiar si el volumen crece.

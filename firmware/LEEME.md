@@ -4,6 +4,10 @@ Equipo: Myriota FlexSense `00fabf525b` (red UltraLite).
 
 **Estado al 30 de noviembre de 2026:** tiene cargado el firmware de prueba [`rs485-puente`](rs485-puente/LEEME.md), que escucha cada 15 s y gasta batería. Para la medición de energía hay que cargarle un firmware nuevo.
 
+**3 de diciembre de 2026:** está listo el firmware [`inversor-ceiba`](inversor-ceiba/LEEME.md), que lee el inversor CEIBA por Modbus y manda energía, potencias, batería y alarmas. Falta probarlo con el inversor real (prueba de campo del 4/12).
+
+**10 de diciembre de 2026:** Myriota revisó `rs485-puente` y recomendó no usarlo (el inversor es esclavo Modbus; sondear cada 15 s agota la batería). Queda retirado. `inversor-ceiba` ya sigue sus recomendaciones; se bajó la lectura a una cada 15 min.
+
 ## 1. Descargar el firmware de fábrica
 
 Sitio: **Device Manager** de Myriota (portal web, con la cuenta de la empresa) → **Download Binaries** → tabla **«Myriota FlexSense»**. La otra tabla, «UltraLite Developer Tool Kit», es para otra placa: **no usarla**.
@@ -50,6 +54,8 @@ Probado en Windows con el SDK **2.6.1**.
    La primera línea solo si la versión de imagen del equipo no coincide. `COM4` fue el puerto en el PC de la prueba.
 
 ## 4. Configurarlo para energía (pendiente)
+
+> Para el **inversor CEIBA** ya existe [`inversor-ceiba`](inversor-ceiba/LEEME.md). Esta sección queda para el medidor Datasol Light, que sigue sin mapa de registros.
 
 Camino propuesto: `medidor PPKW ⟶ Datasol Light ⟶ RS485 Modbus ⟶ FlexSense ⟶ satélite`. **Falta el mapa de registros Modbus** del Datasol Light (pedirlo a Excelec).
 
