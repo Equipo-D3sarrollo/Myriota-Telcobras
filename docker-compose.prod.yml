@@ -40,6 +40,8 @@ services:
       # Certificados HTTPS: si se pierden, Caddy los pide de nuevo y Let's Encrypt limita cuántos da.
       - caddy-data:/data
       - caddy-config:/config
+      # APK para descargar desde el login (npm run apk deja la copia en descargas/solora.apk).
+      - ./descargas:/descargas:ro
     depends_on:
       - api
       - ingest
