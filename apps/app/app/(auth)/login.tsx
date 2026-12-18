@@ -1,7 +1,9 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,6 +29,38 @@ const FEATURES = [
 // Imágenes y video viven en apps/app/public (web). En nativo el panel ancho no se usa.
 const WEB = Platform.OS === 'web';
 const ORBITS = { uri: '/img/orbits.svg' };
+
+// APK que el servidor publica en descargas/ (Caddyfile). En desarrollo no existe y el botón no aparece.
+const APK = '/descargas/solora.apk';
+
+/** Solo en la web: enlace a la APK de Android, visible únicamente si el servidor la tiene. */
+function DescargarApk({ grande }: { grande?: boolean }) {
+  const t = useTheme();
+  const [hay, setHay] = useState(false);
+  useEffect(() => {
+    if (!WEB) return;
+    let vivo = true;
+    // Sin la APK, el servidor de desarrollo responde index.html con 200: se exige que no sea HTML.
+    fetch(APK, { method: 'HEAD', cache: 'no-store' })
+      .then((r) => vivo && setHay(r.ok && !(r.headers.get('content-type') ?? '').includes('text/html')))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  if (!hay) return null;
+  return (
+    <Pressable
+      onPress={() => void Linking.openURL(APK)}
+      accessibilityRole="link"
+      accessibilityLabel="Descargar la app de Solora para Android"
+      style={({ pressed }) => [s.apk, grande && { marginTop: space.lg }, { borderColor: t.border, backgroundColor: t.surface, opacity: pressed ? 0.85 : 1 }]}
+    >
+      <Feather name="download" size={grande ? 20 : 18} color={t.primary} accessibilityElementsHidden />
+      <Text style={[s.apkText, { color: t.text }, grande && { fontSize: 16 }]}>Descargar app para Android</Text>
+    </Pressable>
+  );
+}
 
 function Brand({ large, onHero }: { large?: boolean; onHero?: boolean }) {
   const t = useTheme();
@@ -165,6 +199,7 @@ function LoginContent() {
           <Image source={ORBITS} alt="" accessibilityLabel="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.formScroll}>
             {form}
+            <DescargarApk grande />
             {help}
           </ScrollView>
         </View>
@@ -183,6 +218,7 @@ function LoginContent() {
         <View style={s.mobileForm}>
           {WEB && <Image source={ORBITS} alt="" accessibilityLabel="" contentFit="cover" priority="low" style={StyleSheet.absoluteFill} />}
           {form}
+          <DescargarApk />
           {help}
         </View>
       </ScrollView>
@@ -222,6 +258,16 @@ const s = StyleSheet.create({
   alert: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.md, padding: space.md },
   alertText: { fontSize: 14, flexShrink: 1, fontWeight: '600' },
   help: { fontSize: 13, textAlign: 'center' },
+  apk: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 48, // objetivo táctil mínimo
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+  apkText: { fontSize: 15, fontWeight: '600' },
   // Pantalla ancha: tarjeta y letras más grandes.
   cardG: { maxWidth: 540, padding: space.xl + 8, gap: space.lg + 4 },
   titleG: { fontSize: 32 },

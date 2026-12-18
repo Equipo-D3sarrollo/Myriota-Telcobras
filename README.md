@@ -195,7 +195,20 @@ También se puede levantar cada pieza por separado, cada una en su terminal: `do
 2. En `apps/app/app.json` cambia `extra.apiBaseUrl` de `http://localhost:4000` a la IP de tu PC en la red local, por ejemplo `http://192.168.0.50:4000`. El teléfono no conoce el `localhost` del PC. **No subas ese cambio.**
 3. Escanea el código QR con Expo Go.
 
-**APK instalable** (Windows): `npm run apk`. Compila en una copia con ruta corta (`C:\sol`), toma el último commit de esta carpeta y apunta la app a la API de tu PC en la red local (o a la que indiques con `-- --api https://<dominio>`). Requisitos de una sola vez: Android SDK en `C:\Android`, JDK 17 o superior, `sdkmanager "cmake;3.31.6"` y rutas largas de Windows activadas (PowerShell como administrador: `New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`). La APK queda en `C:\sol\apps\app\android\app\build\outputs\apk\release\app-release.apk`, firmada con la clave de depuración: sirve para pruebas, no para Play Store.
+**APK instalable** (Windows): `npm run apk`. Compila en una copia con ruta corta (`C:\sol`), toma el último commit de esta carpeta y apunta la app a la API de tu PC en la red local (o a la que indiques con `-- --api https://<dominio>`). Requisitos de una sola vez: Android SDK en `C:\Android`, JDK 17 o superior, `sdkmanager "cmake;3.31.6"` y rutas largas de Windows activadas (PowerShell como administrador: `New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`). La APK queda en `C:\sol\apps\app\android\app\build\outputs\apk\release\app-release.apk` y una copia en `descargas/solora.apk` de esta carpeta.
+
+| Caso | Orden |
+|---|---|
+| Producción (con dominio) | `npm run apk -- --api https://<dominio>` |
+| Prueba contra el servidor por IP (sin dominio, `TLS_INTERNO="tls internal"`) | `npm run apk -- --api https://<IP>:<puerto> --ca caddy-root.crt` |
+| Prueba en la red local | `npm run apk` |
+
+- **`--ca`**: Android no acepta el certificado propio de Caddy. La APK de prueba confía además en la raíz de ese servidor, que se saca en el servidor con `docker compose -f docker-compose.prod.yml exec proxy cat /data/caddy/pki/authorities/local/root.crt > caddy-root.crt`. Es pública (no es secreta), pero no se sube al repositorio. Con dominio real se compila sin `--ca`.
+- **Firma**: sin más, queda firmada con la clave de depuración del PC. Para repartirla, firmar siempre con la misma clave propia (si cambia, el teléfono no actualiza sin desinstalar): `keytool -genkeypair -v -keystore solora.jks -alias solora -keyalg RSA -keysize 4096 -validity 10000` una sola vez, guardar el `.jks` y su contraseña fuera del repositorio, y antes de compilar definir `SOLORA_KEYSTORE`, `SOLORA_KEY_ALIAS` y `SOLORA_KEYSTORE_PASS` (y `SOLORA_KEY_PASS` si la clave tiene otra contraseña).
+- **Versión**: subir `expo.version` y `expo.android.versionCode` en `apps/app/app.json` antes de cada APK que se reparta.
+- **Publicarla en el login**: copiar `descargas/solora.apk` a la carpeta `descargas/` del repositorio en el servidor (por ejemplo `scp -P <puerto> descargas/solora.apk <usuario>@<servidor>:~/solora/descargas/`). Caddy la sirve en `/descargas/solora.apk` y el login de la web muestra «Descargar app para Android» solo si el archivo existe; no hace falta reconstruir.
+- **Instalarla**: abrir el enlace en el teléfono, descargar, permitir «Instalar apps desconocidas» para el navegador cuando Android lo pida y tocar Instalar. Play Protect puede avisar porque no viene de Play Store: «Instalar de todas formas».
+
 
 En el teléfono la sesión viaja como token en `SecureStore`, no en cookie. El mapa 3D solo existe en la web; en Android se muestra una lista.
 

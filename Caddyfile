@@ -34,6 +34,16 @@
 		reverse_proxy ingest:4100
 	}
 
+	# APK de Android para el botón del login. Se copia a descargas/ del servidor sin reconstruir nada.
+	handle_path /descargas/* {
+		root * /descargas
+		header Content-Disposition "attachment"
+		header Cache-Control "no-cache"
+		@apk path *.apk
+		header @apk Content-Type "application/vnd.android.package-archive"
+		file_server
+	}
+
 	# Web exportada de Expo. Las rutas que no son archivo caen en index.html.
 	handle {
 		root * /srv

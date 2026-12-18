@@ -23,3 +23,6 @@ __pycache__/
 
 # Worker de MapLibre: lo copia el postinstall de apps/app desde node_modules
 apps/app/public/maplibre/
+
+# APK publicadas en el login: se copian al servidor, no se suben al repositorio
+descargas/*.apk

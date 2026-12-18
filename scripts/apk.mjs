@@ -1,4 +1,9 @@
-// Genera la APK de Android en una sola orden: npm run apk [-- --api http://IP:4000]
+// Genera la APK de Android en una sola orden: npm run apk [-- --api https://<dominio>] [--ca raiz.crt]
+// --ca: solo para pruebas mientras no haya dominio (servidor por IP con TLS_INTERNO="tls internal"). La APK
+// confía además en esa raíz de Caddy. Con dominio real (Let's Encrypt) no se usa.
+// Firma propia (recomendada para repartir la APK): definir SOLORA_KEYSTORE (ruta del .jks), SOLORA_KEY_ALIAS,
+// SOLORA_KEYSTORE_PASS y, si es distinta, SOLORA_KEY_PASS. Sin ellas queda la clave de depuración de este PC,
+// y un teléfono no actualiza una APK firmada en otro PC sin desinstalarla antes.
 // Compila en una copia con ruta corta (C:\sol): con la ruta del proyecto, el código C++ de algunas
 // librerías pasa de 260 caracteres y ninja falla. La copia clona ESTA carpeta (no GitHub): solo entra
 // lo que tenga commit. Requisitos (una vez): Android SDK en C:\Android, CMake 3.31.6 del SDK y
@@ -7,7 +12,7 @@
 // necesita una clave propia y compilar todas las arquitecturas.
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,11 +37,28 @@ function ipLocal() {
   return null;
 }
 
-const i = process.argv.indexOf('--api');
+const arg = (nombre) => {
+  const i = process.argv.indexOf(nombre);
+  return i > 0 ? process.argv[i + 1] : undefined;
+};
 const ip = ipLocal();
-const API = i > 0 ? process.argv[i + 1] : ip && `http://${ip}:4000`;
+const API = arg('--api') ?? (ip && `http://${ip}:4000`);
 if (!API || !/^https?:\/\/[^/\s]+$/.test(API)) {
-  console.error('Indica la API: npm run apk -- --api http://192.168.1.55:4000 (sin / al final)');
+  console.error('Indica la API: npm run apk -- --api https://solora.ejemplo.com (sin / al final)');
+  process.exit(1);
+}
+const CA = arg('--ca') && resolve(arg('--ca'));
+if (CA && (!existsSync(CA) || !readFileSync(CA, 'utf8').includes('BEGIN CERTIFICATE'))) {
+  console.error(`--ca debe ser un certificado PEM (root.crt de Caddy): ${CA}`);
+  process.exit(1);
+}
+if (CA && !API.startsWith('https://')) {
+  console.error('--ca solo tiene sentido con una API https://');
+  process.exit(1);
+}
+const FIRMA = process.env.SOLORA_KEYSTORE;
+if (FIRMA && (!existsSync(FIRMA) || !process.env.SOLORA_KEY_ALIAS || !process.env.SOLORA_KEYSTORE_PASS)) {
+  console.error('Firma propia: SOLORA_KEYSTORE debe existir y hacen falta SOLORA_KEY_ALIAS y SOLORA_KEYSTORE_PASS.');
   process.exit(1);
 }
 if (!existsSync(CMAKE)) {
@@ -75,14 +97,39 @@ if (nativo.distinto || !existsSync(ANDROID)) {
 }
 writeFileSync(join(ANDROID, 'local.properties'), `sdk.dir=${SDK}\ncmake.dir=${CMAKE}\n`);
 
-// 4. HTTP sin cifrar solo si la API es http:// (pruebas en la red local). Con https:// no se toca.
+// 4. Seguridad de red. Se rehace en cada compilación: la carpeta android/ se reutiliza entre APK y
+// lo de una compilación anterior (HTTP sin cifrar, raíz de pruebas) no debe quedarse en la siguiente.
 const manifiesto = join(ANDROID, 'app', 'src', 'main', 'AndroidManifest.xml');
-if (API.startsWith('http://')) {
-  const xml = readFileSync(manifiesto, 'utf8');
-  if (!xml.includes('android:usesCleartextTraffic="true"')) {
-    writeFileSync(manifiesto, xml.replace('<application ', '<application android:usesCleartextTraffic="true" '));
-  }
+const RES = join(ANDROID, 'app', 'src', 'main', 'res');
+let xml = readFileSync(manifiesto, 'utf8')
+  .replace(' android:usesCleartextTraffic="true"', '')
+  .replace(' android:networkSecurityConfig="@xml/solora_red"', '');
+rmSync(join(RES, 'raw', 'solora_ca.pem'), { force: true });
+rmSync(join(RES, 'xml', 'solora_red.xml'), { force: true });
+// HTTP sin cifrar solo si la API es http:// (pruebas en la red local).
+if (API.startsWith('http://')) xml = xml.replace('<application ', '<application android:usesCleartextTraffic="true" ');
+// Raíz de Caddy (servidor por IP, sin dominio): además de las del sistema, confiar solo en esa.
+if (CA) {
+  mkdirSync(join(RES, 'raw'), { recursive: true });
+  mkdirSync(join(RES, 'xml'), { recursive: true });
+  copyFileSync(CA, join(RES, 'raw', 'solora_ca.pem'));
+  writeFileSync(
+    join(RES, 'xml', 'solora_red.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false">
+    <trust-anchors>
+      <certificates src="system" />
+      <certificates src="@raw/solora_ca" />
+    </trust-anchors>
+  </base-config>
+</network-security-config>
+`,
+  );
+  xml = xml.replace('<application ', '<application android:networkSecurityConfig="@xml/solora_red" ');
+  console.warn('Aviso: APK de PRUEBA con la raíz propia de Caddy. Con dominio real, compilar sin --ca.');
 }
+writeFileSync(manifiesto, xml);
 
 // 5. Compilar.
 console.log(`Compilando APK con la API en ${API}...`);
@@ -90,4 +137,27 @@ correr('.\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a', AN
   EXPO_PUBLIC_API_BASE_URL: API,
   NODE_ENV: 'production',
 });
-console.log(`\nAPK lista: ${join(ANDROID, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')}`);
+const SALIDA = join(ANDROID, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
+
+// 6. Firma propia: se vuelve a firmar con apksigner (reemplaza la de depuración). Las claves van por
+// variables de entorno (env:), nunca en la línea de órdenes ni en el registro.
+if (FIRMA) {
+  const herramientas = join(SDK, 'build-tools');
+  const ultima = readdirSync(herramientas).sort().at(-1);
+  const apksigner = join(herramientas, ultima, process.platform === 'win32' ? 'apksigner.bat' : 'apksigner');
+  const clave = process.env.SOLORA_KEY_PASS ? 'env:SOLORA_KEY_PASS' : 'env:SOLORA_KEYSTORE_PASS';
+  correr(
+    `"${apksigner}" sign --ks "${FIRMA}" --ks-key-alias "${process.env.SOLORA_KEY_ALIAS}" --ks-pass env:SOLORA_KEYSTORE_PASS --key-pass ${clave} "${SALIDA}"`,
+    ANDROID,
+  );
+  correr(`"${apksigner}" verify "${SALIDA}"`, ANDROID);
+} else {
+  console.warn('Aviso: firmada con la clave de depuración de este PC (ver SOLORA_KEYSTORE al inicio del script).');
+}
+
+// 7. Copia con nombre fijo para publicarla en el login de la web (carpeta descargas/ del servidor).
+const version = JSON.parse(readFileSync(join(APP, 'app.json'), 'utf8')).expo.version;
+mkdirSync(join(RAIZ, 'descargas'), { recursive: true });
+copyFileSync(SALIDA, join(RAIZ, 'descargas', 'solora.apk'));
+console.log(`\nAPK ${version} lista: ${SALIDA}`);
+console.log(`Copia para publicar: ${join(RAIZ, 'descargas', 'solora.apk')}`);

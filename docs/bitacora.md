@@ -23,6 +23,10 @@ Detalle técnico: [README](../README.md) y [informe de auditoría](DES-INF-2026-
 
 ## Registro
 
+### 18/12/2026
+- APK lista para compilarse contra el subdominio (`npm run apk -- --api https://<dominio>`). Nuevas opciones del script: `--ca` para una APK de prueba contra el servidor por IP (confía en la raíz propia de Caddy), firma con clave propia por variables `SOLORA_KEYSTORE*` y copia en `descargas/solora.apk`.
+- Botón «Descargar app para Android» en el login de la web; aparece solo si el servidor tiene `descargas/solora.apk` (Caddy la sirve en `/descargas/`).
+
 ### 10/12/2026
 - Myriota revisó `firmware/rs485-puente`: el inversor es esclavo Modbus (hay que pedirle los datos) y sondear cada 15 s agota la batería. Se marca como retirado.
 - `firmware/inversor-ceiba` ya seguía sus recomendaciones (basado en `examples/modbus`, un solo paquete de 20 B, 4 al día = 80 B/día). Se bajó la lectura de cada 5 a cada 15 min y el firmware no compila si se pasa de 15 paquetes o 1000 B al día.
