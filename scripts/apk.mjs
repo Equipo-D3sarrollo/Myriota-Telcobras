@@ -131,7 +131,11 @@ if (CA) {
 }
 writeFileSync(manifiesto, xml);
 
-// 5. Compilar.
+// 5. Compilar. Gradle no ve EXPO_PUBLIC_API_BASE_URL como entrada: sin borrar el bundle anterior,
+// reutiliza el JS de la última APK y la app queda apuntando a la API vieja.
+for (const r of ['generated/assets', 'generated/res/createBundleReleaseJsAndAssets', 'intermediates/assets']) {
+  rmSync(join(ANDROID, 'app', 'build', r), { recursive: true, force: true });
+}
 console.log(`Compilando APK con la API en ${API}...`);
 correr('.\\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a', ANDROID, {
   EXPO_PUBLIC_API_BASE_URL: API,
