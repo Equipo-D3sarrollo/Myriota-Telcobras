@@ -113,7 +113,7 @@ function LoginContent() {
   }
 
   const form = (
-    <View style={[s.card, { backgroundColor: t.surface, boxShadow: t.shadow }, wide && s.cardG]}>
+    <View style={[s.card, { backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }, wide && s.cardG]}>
       <Text accessibilityRole="header" style={[s.title, { color: t.text }, wide && s.titleG]}>
         Inicia sesión
       </Text>
@@ -123,7 +123,7 @@ function LoginContent() {
         <View
           accessibilityRole="alert"
           accessibilityLiveRegion="assertive"
-          style={[s.alert, { backgroundColor: t.dangerBg, borderColor: t.danger }]}
+          style={[s.alert, { backgroundColor: t.dangerBg, borderColor: t.danger, borderLeftWidth: 4 }]}
         >
           <Feather name="alert-circle" size={18} color={t.danger} accessibilityElementsHidden />
           <Text style={[s.alertText, { color: t.danger }]}>{formError}</Text>

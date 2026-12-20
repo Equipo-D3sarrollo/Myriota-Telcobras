@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { Slot, usePathname, useRouter } from 'expo-router';
 import { NavMenu } from '../../components/NavMenu';
-import { radius, space, useModo, useTheme } from '../../constants/theme';
+import { ForceDarkTheme, radius, space, useEsOscuroElegido, useModo, useTheme } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 import { MYRIOTA_MIN_WIDTH, Sidebar, useMyriotaNavigate, type MyriotaRoute } from '../../screens/myriota/MyriotaUI';
 
@@ -32,7 +32,7 @@ function BotonIcono({ icono, etiqueta, onPress }: { icono: keyof typeof Feather.
 function Interruptor() {
   const t = useTheme();
   const { setModo } = useModo();
-  const oscuro = t.bg === '#0A0F1C';
+  const oscuro = useEsOscuroElegido();
   return (
     <View accessibilityRole="radiogroup" style={[s.interruptor, { backgroundColor: t.acento }]}>
       {([['light', 'sun', 'Tema claro'], ['dark', 'moon', 'Tema oscuro']] as const).map(([m, icono, etiqueta]) => {
@@ -53,6 +53,20 @@ function Interruptor() {
       })}
     </View>
   );
+}
+
+/** Superficie en grafito (también en tema claro): barra superior, menú lateral y cajón. */
+function ZonaMando(props: ViewProps) {
+  return (
+    <ForceDarkTheme>
+      <ZonaMandoFondo {...props} />
+    </ForceDarkTheme>
+  );
+}
+
+function ZonaMandoFondo({ style, ...resto }: ViewProps) {
+  const t = useTheme();
+  return <View {...resto} style={[{ backgroundColor: t.surface, borderColor: t.border }, style]} />;
 }
 
 /** Marco de la app: barra lateral en pantallas anchas, cajón con hamburguesa en móvil. */
@@ -100,17 +114,12 @@ export default function AppLayout() {
     <SafeAreaView style={[s.fill, { backgroundColor: t.lienzo }]}>
       <View style={s.fila}>
         {wide && (
-          <View
-            style={[
-              s.lateral,
-              { width: compacto ? ANCHO_COMPACTO : ANCHO, backgroundColor: t.surface, borderColor: t.bordeTarjeta, boxShadow: t.sombraSuave },
-            ]}
-          >
+          <ZonaMando style={[s.lateral, { width: compacto ? ANCHO_COMPACTO : ANCHO }]}>
             <NavMenu compacto={compacto} />
-          </View>
+          </ZonaMando>
         )}
         <View style={s.fill}>
-          <View style={s.barra}>
+          <ZonaMando style={[s.barra, { marginBottom: space.sm }]}>
             <BotonIcono
               icono="menu"
               etiqueta={wide ? (compacto ? 'Expandir menú' : 'Contraer menú') : 'Abrir menú'}
@@ -126,7 +135,7 @@ export default function AppLayout() {
             >
               <Text style={[s.avatarTexto, { color: t.onPrimary }]}>{iniciales(user?.name)}</Text>
             </Pressable>
-          </View>
+          </ZonaMando>
           <Slot />
         </View>
       </View>
@@ -139,9 +148,9 @@ export default function AppLayout() {
             accessibilityLabel="Cerrar menú"
             style={[StyleSheet.absoluteFill, { backgroundColor: t.scrim }]}
           />
-          <View accessibilityViewIsModal style={[s.cajon, { backgroundColor: t.surface }]}>
+          <ZonaMando accessibilityViewIsModal style={s.cajon}>
             <NavMenu onNavegar={() => setCajon(false)} />
-          </View>
+          </ZonaMando>
         </View>
       )}
     </SafeAreaView>
@@ -155,8 +164,8 @@ const s = StyleSheet.create({
   cajon: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 288, padding: space.md },
   barra: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4, padding: space.md },
   boton: { width: 48, height: 48, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  interruptor: { flexDirection: 'row', padding: 4, borderRadius: 999, gap: 4 },
-  opcionTema: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  interruptor: { flexDirection: 'row', padding: 4, borderRadius: 4, gap: 4 },
+  opcionTema: { width: 44, height: 44, borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
   avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   avatarTexto: { fontSize: 16, fontWeight: '800' },
 });

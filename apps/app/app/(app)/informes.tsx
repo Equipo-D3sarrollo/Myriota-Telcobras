@@ -106,7 +106,7 @@ export default function InformesScreen() {
       </Card>
 
       {error && (
-        <Text accessibilityLiveRegion="polite" style={[s.error, { color: t.danger, backgroundColor: t.dangerBg }]}>
+        <Text accessibilityLiveRegion="polite" style={[s.error, { color: t.text, backgroundColor: t.dangerBg, borderLeftWidth: 3, borderLeftColor: t.danger }]}>
           {error}
         </Text>
       )}
@@ -126,5 +126,5 @@ const s = StyleSheet.create({
   titulo: { fontSize: 28, fontWeight: '800' },
   nota: { fontSize: 14, lineHeight: 20 },
   rapidos: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  error: { fontSize: 14, padding: space.md, borderRadius: 12 },
+  error: { fontSize: 14, padding: space.md, borderRadius: 4 },
 });

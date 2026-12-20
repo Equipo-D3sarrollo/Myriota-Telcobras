@@ -18,7 +18,7 @@ export function colorEstado(t: Theme, f: Frescura): string {
   return f === 'live' ? t.success : f === 'idle' ? t.warning : f === 'stale' ? t.danger : t.textMuted;
 }
 
-/** Tarjeta blanca con esquinas grandes y sombra suave (en oscuro, borde en lugar de sombra). */
+/** Tarjeta plana con borde fino (estilo Sala de control). */
 export function Card({ titulo, subtitulo, derecha, children, style }: {
   titulo?: string; subtitulo?: string; derecha?: ReactNode; children: ReactNode; style?: object;
 }) {
@@ -62,7 +62,9 @@ export function Magnitud({ titulo, icono, valor, unidad, nota, chip, atenuado }:
       style={[s.card, s.magnitud, { backgroundColor: t.surface, borderColor: t.bordeTarjeta, boxShadow: t.sombraSuave }]}
     >
       <View style={s.fila}>
-        <Feather name={icono} size={18} color={t.brand} />
+        <View style={[s.iconoCaja, { backgroundColor: t.acento }]}>
+          <Feather name={icono} size={20} color={t.brand} />
+        </View>
         <Text style={[s.nota, { color: t.text, fontWeight: '600' }]}>{titulo}</Text>
       </View>
       <View style={s.valorFila}>
@@ -114,6 +116,7 @@ export function Opcion({ texto, nota, elegida, multiple, onPress }: {
 }
 
 const s = StyleSheet.create({
+  iconoCaja: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   opcion: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.sm + 4, borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: space.md, paddingVertical: space.sm },
   opcionTexto: { fontSize: 15, fontWeight: '600' },
   card: { borderWidth: 1, borderRadius: radius.xl, padding: space.lg - 4, gap: space.sm + 4 },
@@ -125,7 +128,7 @@ const s = StyleSheet.create({
   valor: { fontSize: 40, fontWeight: '800' },
   unidad: { fontSize: 18, fontWeight: '600' },
   nota: { fontSize: 14, lineHeight: 20 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, alignSelf: 'flex-start', paddingHorizontal: space.sm + 4, paddingVertical: space.xs + 1, borderRadius: 999 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, alignSelf: 'flex-start', paddingHorizontal: space.sm + 4, paddingVertical: space.xs + 1, borderRadius: 4 },
   chipTexto: { fontSize: 13, fontWeight: '600' },
   punto: { width: 8, height: 8, borderRadius: 4 },
   pendiente: {

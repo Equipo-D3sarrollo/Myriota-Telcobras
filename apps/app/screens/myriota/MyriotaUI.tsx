@@ -23,7 +23,7 @@ import {
 import { SvgXml } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
-import { useModo, useTheme, type Theme } from '../../constants/theme';
+import { ForceDarkTheme, useModo, useTheme, type Theme } from '../../constants/theme';
 import { ICONS, PANEL_ART } from './myriotaIcons';
 
 /** Ancho mínimo de ventana para este diseño de escritorio; más angosto, la app usa sus pantallas adaptables. */
@@ -43,25 +43,25 @@ export { useMyriotaFonts } from './fuentes';
 
 const light = {
   dark: false,
-  bg: '#F8F9FA',
+  bg: '#E6E9EC',
   surface: '#FFFFFF',
-  surfaceAlt: '#F8F9FA', // selector de colegio, ayuda, termómetro, cabecera de tabla
-  border: '#ECEEF0',
-  divider: '#F0F2F3',
-  track: '#F2F3F4',
-  chip: '#F5F6F7',
-  toggle: '#ECEFF1',
-  text: '#272D32',
-  textSecondary: '#737B80',
-  muted: '#81878C',
-  label: '#858C91',
-  subtle: '#9AA1A6',
-  faint: '#A0A5A9',
-  orange: '#FF6600',
-  orangeSoft: '#FFF1E7',
+  surfaceAlt: '#F2F3F5', // selector de colegio, ayuda, termómetro, cabecera de tabla
+  border: '#C4CAD0',
+  divider: '#E3E6E9',
+  track: '#E6E9EC',
+  chip: '#EEF0F2',
+  toggle: '#E3E6E9',
+  text: '#1C1F22',
+  textSecondary: '#4F5861',
+  muted: '#5C656D',
+  label: '#5C656D',
+  subtle: '#6B747C',
+  faint: '#7A838B',
+  orange: '#EA580C',
+  orangeSoft: '#FBEDE4',
   orangeSofter: '#FFF6EF',
   orangeBorder: '#FFD5B8',
-  orangeText: '#BC682E',
+  orangeText: '#C2410C',
   warnBg: '#FFF3E8',
   warnText: '#AF702F',
   tipBg: '#FFF2E7',
@@ -71,7 +71,7 @@ const light = {
   orbitLabel: '#A58B77',
   orbitTitle: '#BE9474',
   satCardBorder: '#F0E9E2',
-  tooltip: '#272D32',
+  tooltip: '#1C1F22',
   tooltipText: '#FFFFFF',
   tooltipSub: '#C7CCD0',
   timelineLine: '#F1E4D8',
@@ -102,8 +102,8 @@ function darkFrom(t: Theme): MyriotaTheme {
     subtle: t.textMuted,
     faint: t.textMuted,
     orange: t.brand,
-    orangeSoft: '#2B1D10',
-    orangeSofter: '#1E1712',
+    orangeSoft: '#33281F',
+    orangeSofter: '#2A2420',
     orangeBorder: '#7C3A12',
     orangeText: t.brand,
     warnBg: '#2B1F12',
@@ -117,7 +117,7 @@ function darkFrom(t: Theme): MyriotaTheme {
     satCardBorder: t.border,
     tooltip: t.text,
     tooltipText: t.surface,
-    tooltipSub: '#475569',
+    tooltipSub: '#4F5861',
     timelineLine: t.acento,
     shadow: '#000000',
   };
@@ -127,7 +127,7 @@ function darkFrom(t: Theme): MyriotaTheme {
 export function useMyriotaTheme() {
   const appTheme = useTheme();
   const { setModo } = useModo();
-  const isDark = appTheme.bg === '#0A0F1C';
+  const isDark = appTheme.esOscuro;
   const theme = useMemo(() => (isDark ? darkFrom(appTheme) : light), [isDark, appTheme]);
   return { theme, setDark: (v: boolean) => setModo(v ? 'dark' : 'light') };
 }
@@ -204,17 +204,17 @@ export function T({
 export function cardShadow(t: MyriotaTheme): ViewStyle {
   return {
     shadowColor: t.shadow,
-    shadowOpacity: t.dark ? 0.3 : 0.04,
+    shadowOpacity: 0, // Sala de control: tarjetas planas, separadas por borde
     shadowRadius: 11,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 2,
+    elevation: 0,
   };
 }
 
 export function Card({ style, children }: { style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
   const { theme: t } = useMyriotaTheme();
   return (
-    <View style={[{ backgroundColor: t.surface, borderRadius: 20 }, t.dark && { borderWidth: 1, borderColor: t.border }, cardShadow(t), style]}>
+    <View style={[{ backgroundColor: t.surface, borderRadius: 4, borderWidth: 1, borderColor: t.border }, cardShadow(t), style]}>
       {children}
     </View>
   );
@@ -343,7 +343,15 @@ function NavItem({ route, active, label, onNavigate }: { route: MyriotaRoute; ac
   );
 }
 
-export function Sidebar({
+export function Sidebar(props: Parameters<typeof SidebarGrafito>[0]) {
+  return (
+    <ForceDarkTheme>
+      <SidebarGrafito {...props} />
+    </ForceDarkTheme>
+  );
+}
+
+function SidebarGrafito({
   active,
   onNavigate,
   userName,
@@ -611,20 +619,20 @@ export function ScreenShell({ header, children }: { header: React.ReactNode; chi
 const s = StyleSheet.create({
   sidebar: { width: 216, borderRightWidth: 1, paddingTop: 31, paddingHorizontal: 16, paddingBottom: 19 },
   brandRow: { flexDirection: 'row', alignItems: 'flex-start', marginLeft: 8 },
-  schoolPicker: { marginTop: 13, height: 58, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingLeft: 10, paddingRight: 22 },
-  monogram: { width: 34, height: 34, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  navItem: { height: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8 },
-  activeMark: { width: 4, height: 10, borderRadius: 2 },
+  schoolPicker: { marginTop: 13, height: 58, borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 10, paddingRight: 22 },
+  monogram: { width: 34, height: 34, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  navItem: { height: 48, borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8 },
+  activeMark: { width: 3, height: 20, borderRadius: 0 },
   sessionDivider: { height: 1, marginHorizontal: 8, marginTop: 30 },
   logout: { flexDirection: 'row', alignItems: 'center', marginTop: 27, marginLeft: 15, height: 24 },
   content: { flex: 1, paddingLeft: 28, paddingRight: 32, paddingTop: 32, paddingBottom: 24 },
   header: { flexDirection: 'row', height: 152, marginBottom: 24 },
-  nextPass: { width: 434, height: 78, borderRadius: 20, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 13, paddingRight: 16 },
-  toggle: { width: 88, height: 44, borderRadius: 24, marginTop: 15, marginLeft: 26, flexDirection: 'row', alignItems: 'center', padding: 4, justifyContent: 'space-between' },
-  toggleBtn: { width: 36, height: 36, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  nextPass: { width: 434, height: 78, borderRadius: 6, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 13, paddingRight: 16 },
+  toggle: { width: 88, height: 44, borderRadius: 4, marginTop: 15, marginLeft: 26, flexDirection: 'row', alignItems: 'center', padding: 4, justifyContent: 'space-between' },
+  toggleBtn: { width: 36, height: 36, borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
   avatar: { width: 48, height: 48, borderRadius: 24, marginTop: 14, marginLeft: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   avatarImg: { width: 48, height: 48 },
-  dateBtn: { width: 222, height: 36, borderRadius: 10, borderWidth: 1, marginTop: 38, flexDirection: 'row', alignItems: 'center', paddingLeft: 11, paddingRight: 10 },
+  dateBtn: { width: 222, height: 36, borderRadius: 4, borderWidth: 1, marginTop: 38, flexDirection: 'row', alignItems: 'center', paddingLeft: 11, paddingRight: 10 },
   sectionTitle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 20 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 24, marginTop: 20 },
 });
