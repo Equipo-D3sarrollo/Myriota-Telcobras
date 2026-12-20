@@ -59,7 +59,7 @@ export function Grafica({ puntos, unidad, etiqueta }: { puntos: Punto[]; unidad:
               <Line key={v} x1={M.izq} x2={ancho - M.der} y1={y(v)} y2={y(v)} stroke={t.border} strokeDasharray="4 4" strokeWidth={1} />
             ))}
             <Path d={area} fill="url(#rel)" />
-            <Path d={linea} fill="none" stroke={t.brand} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+            <Path d={linea} fill="none" stroke={t.brand} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {puntos.map((q, i) => (
               <Circle
                 key={q.t}

@@ -81,7 +81,9 @@ export function PrimaryButton({ title, onPress, loading, disabled, grande }: Pri
       style={({ pressed }) => [
         s.button,
         grande && s.campoG,
-        { backgroundColor: t.primary, opacity: inactive ? 0.55 : pressed ? 0.85 : 1 },
+        // Botón tipo tecla: borde inferior oscuro que se hunde al presionar.
+        { backgroundColor: t.primary, borderBottomColor: t.teclaBorde, opacity: inactive ? 0.55 : 1 },
+        pressed && !inactive && s.hundido,
       ]}
     >
       {loading ? <ActivityIndicator color={t.onPrimary} /> : null}
@@ -107,6 +109,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
     paddingHorizontal: space.lg,
+    borderBottomWidth: 3,
   },
+  hundido: { borderBottomWidth: 1, transform: [{ translateY: 2 }] },
   buttonText: { fontSize: 16, fontWeight: '700' },
 });

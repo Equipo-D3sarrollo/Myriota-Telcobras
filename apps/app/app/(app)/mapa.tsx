@@ -14,7 +14,7 @@ export default function MapaScreen() {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
-  const oscuro = t.bg === '#0A0F1C';
+  const oscuro = t.esOscuro;
   const { pasadas, ahora } = usePasadas();
   const [lista, setLista] = useState<Dispositivo[] | null>(null);
   const [error, setError] = useState<string | null>(null);

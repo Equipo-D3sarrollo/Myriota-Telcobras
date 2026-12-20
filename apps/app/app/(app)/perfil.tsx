@@ -117,7 +117,7 @@ export default function PerfilScreen() {
 
       <View style={[s.columnas, !wide && { flexDirection: 'column' }]}>
         <Card style={{ flex: 2, flexDirection: 'row', alignItems: 'center' }}>
-          <View style={[s.icono, { backgroundColor: t.acento, width: 48, height: 48, borderRadius: 24 }]}>
+          <View style={[s.icono, { backgroundColor: t.acento, width: 48, height: 48, borderRadius: 4 }]}>
             <Feather name="headphones" size={20} color={t.brand} />
           </View>
           <View style={{ flex: 1 }}>
@@ -152,13 +152,13 @@ const s = StyleSheet.create({
   avatar: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center' },
   avatarTexto: { fontSize: 32, fontWeight: '800' },
   nombre: { fontSize: 26, fontWeight: '800' },
-  rol: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, alignSelf: 'flex-start', paddingHorizontal: space.sm + 4, paddingVertical: space.xs, borderRadius: 999 },
+  rol: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, alignSelf: 'flex-start', paddingHorizontal: space.sm + 4, paddingVertical: space.xs, borderRadius: 4 },
   rolTexto: { fontSize: 13, fontWeight: '700' },
   columnas: { flexDirection: 'row', gap: space.md, alignItems: 'stretch' },
   ajuste: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.lg, padding: space.sm + 4 },
-  icono: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  icono: { width: 40, height: 40, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   ajusteTitulo: { fontSize: 16, fontWeight: '700' },
-  pronto: { fontSize: 12, fontWeight: '600', paddingHorizontal: space.sm + 2, paddingVertical: space.xs, borderRadius: 999, overflow: 'hidden' },
+  pronto: { fontSize: 12, fontWeight: '600', paddingHorizontal: space.sm + 2, paddingVertical: space.xs, borderRadius: 4, overflow: 'hidden' },
   tema: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.lg, paddingHorizontal: space.md },
   salir: { minHeight: 52, borderRadius: radius.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   salirTexto: { fontSize: 16, fontWeight: '800' },

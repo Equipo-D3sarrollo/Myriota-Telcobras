@@ -428,6 +428,6 @@ const styles = StyleSheet.create({
   visibility: { position: 'absolute', left: 28, right: 45, top: 169 },
   track: { position: 'absolute', left: 0, top: 0, bottom: 0, right: 0, borderRadius: 4 },
   trackFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 4 },
-  orbitPanel: { width: 416, height: 208, marginTop: 16, marginRight: 16, borderRadius: 16, overflow: 'hidden' },
+  orbitPanel: { width: 416, height: 208, marginTop: 16, marginRight: 16, borderRadius: 6, overflow: 'hidden' },
   logHead: { position: 'absolute', left: 14, right: 14, top: 78, height: 29, borderRadius: 7 },
 });

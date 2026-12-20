@@ -97,7 +97,7 @@ function Historial({ lecturas }: { lecturas: Lectura[] | null }) {
       titulo="Historial de temperatura"
       subtitulo={puntos.length ? `Hasta ${new Date(puntos.at(-1)!.t).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Sin lecturas'}
       derecha={
-        <View accessibilityRole="radiogroup" style={[s.tabs, { backgroundColor: t.acento }]}>
+        <View accessibilityRole="radiogroup" style={[s.tabs, { borderBottomColor: t.border }]}>
           {RANGOS.map((r) => (
             <Pressable
               key={r.id}
@@ -105,7 +105,7 @@ function Historial({ lecturas }: { lecturas: Lectura[] | null }) {
               accessibilityRole="radio"
               accessibilityState={{ checked: r.id === rango.id }}
               aria-checked={r.id === rango.id}
-              style={[s.tab, r.id === rango.id && { backgroundColor: t.surface }]}
+              style={[s.tab, { borderBottomColor: r.id === rango.id ? t.brand : 'transparent' }]}
             >
               <Text style={{ fontSize: 13, fontWeight: '600', color: r.id === rango.id ? t.text : t.textMuted }}>{r.etiqueta}</Text>
             </Pressable>
@@ -219,7 +219,7 @@ export default function HomeScreen() {
   let cuerpo;
   if (error) {
     cuerpo = (
-      <View accessibilityRole="alert" style={[s.aviso, { backgroundColor: t.dangerBg, borderColor: t.danger }]}>
+      <View accessibilityRole="alert" style={[s.aviso, { backgroundColor: t.dangerBg, borderColor: t.danger, borderLeftWidth: 4 }]}>
         <Text style={{ color: t.danger, fontSize: 15 }}>{error}</Text>
       </View>
     );
@@ -305,8 +305,8 @@ const s = StyleSheet.create({
   eje: { alignItems: 'center', width: 14 },
   nodo: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, marginTop: 4 },
   tramo: { width: 2, flex: 1, marginTop: 2 },
-  tabs: { flexDirection: 'row', padding: 3, borderRadius: 999, gap: 2 },
-  tab: { minHeight: 36, paddingHorizontal: space.sm + 4, borderRadius: 999, justifyContent: 'center' },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1 },
+  tab: { minHeight: 48, paddingHorizontal: space.sm + 4, borderBottomWidth: 2, marginBottom: -1, justifyContent: 'center' },
   equipo: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   aviso: { borderWidth: 1, borderRadius: radius.md, padding: space.md },
 });

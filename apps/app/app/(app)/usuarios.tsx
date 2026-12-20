@@ -168,7 +168,7 @@ export default function UsuariosScreen() {
           )}
 
           {errorForm && (
-            <Text accessibilityLiveRegion="polite" style={[s.error, { color: t.danger, backgroundColor: t.dangerBg }]}>
+            <Text accessibilityLiveRegion="polite" style={[s.error, { color: t.text, backgroundColor: t.dangerBg, borderLeftWidth: 3, borderLeftColor: t.danger }]}>
               {errorForm}
             </Text>
           )}
@@ -239,5 +239,5 @@ const s = StyleSheet.create({
   editar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   acciones: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   secundario: { minHeight: 48, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' },
-  error: { fontSize: 14, padding: space.md, borderRadius: 12 },
+  error: { fontSize: 14, padding: space.md, borderRadius: 4 },
 });

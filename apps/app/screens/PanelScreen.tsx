@@ -260,7 +260,7 @@ function HistoryCard() {
       </T>
 
       {/* Selector de período */}
-      <View style={[styles.segment, { backgroundColor: t.chip }]} accessibilityRole="tablist">
+      <View style={[styles.segment, { borderBottomColor: t.border }]} accessibilityRole="tablist">
         {(
           [
             ['24h', '24 h', 57],
@@ -278,7 +278,7 @@ function HistoryCard() {
               aria-selected={sel}
               accessibilityLabel={label}
               hitSlop={{ top: 9, bottom: 9 }}
-              style={[styles.segmentBtn, { width: w }, sel && { backgroundColor: t.surface }]}
+              style={[styles.segmentBtn, { width: w, borderBottomColor: sel ? t.orange : 'transparent' }]}
             >
               <T size={10} weight={sel ? 'semibold' : 'regular'} color={sel ? t.text : t.label}>
                 {label}
@@ -411,7 +411,7 @@ function TipCard() {
       accessible
       accessibilityLabel="Consejo Solora, dato de prueba. Mañana estará nublado en la zona. Recomendamos reducir el consumo de equipos no esenciales."
       onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
-      style={[styles.tip, { flex: 812, backgroundColor: t.tipBg }]}
+      style={[styles.tip, { flex: 812, backgroundColor: t.tipBg, borderColor: t.orangeBorder }]}
     >
       <View style={[styles.tipIcon, { backgroundColor: t.surface }]}>
         <Art xml={PANEL_ART.bulb} width={20} height={20} />
@@ -491,12 +491,12 @@ const styles = StyleSheet.create({
   statFoot: { position: 'absolute', top: 191 },
   thermo: { position: 'absolute', right: 34, top: 79, width: 36, height: 88, borderRadius: 18 },
   thermoCol: { position: 'absolute', left: 15, width: 6, borderRadius: 3 },
-  segment: { position: 'absolute', right: 24, top: 22, height: 34, borderRadius: 10, flexDirection: 'row', padding: 4 },
-  segmentBtn: { height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  segment: { position: 'absolute', right: 24, top: 22, height: 34, flexDirection: 'row', borderBottomWidth: 1 },
+  segmentBtn: { height: 34, borderBottomWidth: 2, marginBottom: -1, alignItems: 'center', justifyContent: 'center' },
   gridLine: { position: 'absolute', left: 0, right: 0, height: 1 },
-  tooltip: { position: 'absolute', top: -43, width: 115, height: 49, borderRadius: 10, paddingLeft: 12, paddingTop: 7 },
+  tooltip: { position: 'absolute', top: -43, width: 115, height: 49, borderRadius: 4, paddingLeft: 12, paddingTop: 7 },
   dateChip: { position: 'absolute', right: 24, top: 27, height: 21, borderRadius: 6, paddingHorizontal: 13, justifyContent: 'center' },
-  tip: { height: 172, borderRadius: 20 },
-  tipIcon: { position: 'absolute', left: 24, top: 24, width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  tip: { height: 172, borderRadius: 6, borderWidth: 1 },
+  tipIcon: { position: 'absolute', left: 24, top: 24, width: 40, height: 40, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   countChip: { position: 'absolute', right: 24, top: 22, height: 23, borderRadius: 7, paddingHorizontal: 13, justifyContent: 'center' },
 });

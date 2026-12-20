@@ -197,7 +197,7 @@ export default function SateliteScreen() {
       <Text accessibilityRole="header" style={[s.titulo, { color: t.text }]}>Satélite</Text>
 
       {error && !pasadas && (
-        <View accessibilityRole="alert" style={[s.aviso, { backgroundColor: t.dangerBg, borderColor: t.danger }]}>
+        <View accessibilityRole="alert" style={[s.aviso, { backgroundColor: t.dangerBg, borderColor: t.danger, borderLeftWidth: 4 }]}>
           <Text style={{ color: t.danger, fontSize: 15 }}>{error}</Text>
         </View>
       )}
