@@ -23,6 +23,9 @@ Detalle técnico: [README](../README.md) y [informe de auditoría](DES-INF-2026-
 
 ## Registro
 
+### 21/12/2026
+- Manual de usuario de Solora en [docs/manual-usuario](manual-usuario/README.md) (Markdown con capturas del diseño «Sala de control», web y celular) y su versión PDF `DES-MAN-2026-000`. Falta la dirección pública definitiva y el consecutivo del código.
+
 ### 18/12/2026
 - APK lista para compilarse contra el subdominio (`npm run apk -- --api https://<dominio>`). Nuevas opciones del script: `--ca` para una APK de prueba contra el servidor por IP (confía en la raíz propia de Caddy), firma con clave propia por variables `SOLORA_KEYSTORE*` y copia en `descargas/solora.apk`.
 - Botón «Descargar app para Android» en el login de la web; aparece solo si el servidor tiene `descargas/solora.apk` (Caddy la sirve en `/descargas/`).

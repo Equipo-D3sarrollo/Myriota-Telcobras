@@ -538,6 +538,7 @@ Qué descargar de Device Manager, cómo volver a fábrica y cómo configurar el 
 | `docs/empalme.md` | Empalme: estado, pendientes paso a paso, accesos y personas |
 | `docs/00-contexto-inicial.md` | Análisis de Aquora y datos iniciales (histórico) |
 | `docs/bitacora.md` | Estado actual y registro del trabajo por fecha. Empieza por aquí |
+| `docs/manual-usuario/` | Manual de usuario de Solora con capturas (Markdown y PDF) |
 | `CLAUDE.md` | Contexto completo, requisitos de seguridad S-01 a S-14, decisiones y pendientes |
 | `docs/01-myriota.md` | Qué es Myriota y cómo funciona su red |
 | `docs/02-reutilizacion.md` | Qué se tomó de Aquora y qué no |
